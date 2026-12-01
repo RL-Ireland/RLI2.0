@@ -3,15 +3,12 @@
 //These will only refresh if source is refreshed or the values are set in code
 
 $(() => {
-    WsSubscribers.init(49322, true);
+    WsSubscribers.init(49322, false);
     WsSubscribers.subscribe("Games", "Info", (e) => {
 
         // --- Headline and scrolling texts ---
         headlineText.innerHTML = e['headline'].toUpperCase();
-        scrollText.innerHTML = " " + e['scrollTexts'][0].toUpperCase() + "        ";
-        scrollText1.innerHTML = " " + e['scrollTexts'][1].toUpperCase() + "       ";
-        scrollText2.innerHTML = " " + e['scrollTexts'][2].toUpperCase() + "       ";
-        scrollText3.innerHTML = " " + e['scrollTexts'][3].toUpperCase() + "       ";
+        window.updateBroadcastTicker(e['scrollTexts']);
 
         // --- Series formats (BoX) ---
         currentBo.innerHTML = e['currentSeries']['format'].toUpperCase();
@@ -57,7 +54,6 @@ $(() => {
             const hasNonZero = (a > 0 || b > 0);
 
             // Debug logging (remove after testing)
-            console.log(`Series visible: ${seriesVis} -> ${isVisible}, Scores: ${a}-${b}, hasNonZero: ${hasNonZero}`);
 
             if (isVisible && hasNonZero) {
                 areaElem.style.visibility = 'visible';
@@ -93,10 +89,6 @@ $(() => {
 
         // --- Text fitting (unchanged) ---
         $('#headlineText').textfill({ maxFontPixels: 25, widthOnly: true });
-        $('#scrollText').textfill({ maxFontPixels: 25, widthOnly: true });
-        $('#scrollText1').textfill({ maxFontPixels: 25, widthOnly: true });
-        $('#scrollText2').textfill({ maxFontPixels: 25, widthOnly: true });
-        $('#scrollText3').textfill({ maxFontPixels: 25, widthOnly: true });
         $('#currentBlueName').textfill({ maxFontPixels: 10, widthOnly: true });
         $('#currentOrangeName').textfill({ maxFontPixels: 10, widthOnly: true });
         $('#nextBlueName').textfill({ maxFontPixels: 10, widthOnly: true });

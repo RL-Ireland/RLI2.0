@@ -1,10 +1,22 @@
 # RL to SOS Converter
 
-RL to SOS Converter is a small Windows/Electron bridge for Rocket League broadcast overlays.
+RL to SOS Converter is a Windows/Electron broadcast control app for Rocket League.
 
 Repository: <https://github.com/PollieDev/sos-rl-converter>
 
-Rocket League now exposes gameplay data through its own Stats API. Many existing overlays were built for the older SOS/BakkesMod WebSocket format. This app connects to the Rocket League Stats API, converts known events into SOS-compatible payloads, and broadcasts them over a local WebSocket server.
+Rocket League now exposes gameplay data through its own Stats API. Many existing overlays were built for the older SOS/BakkesMod WebSocket format. The app combines match control, overlay and series setup, and connection monitoring in one Electron window. It connects to the Rocket League Stats API, converts known events into SOS-compatible payloads, and broadcasts them over the local WebSocket servers.
+
+Match operations and broadcast lineup setup are integrated into one side-by-side control room. The connection dock at the bottom monitors the Rocket League TCP API, the SOS game-events WebSocket, and the overlay-controls WebSocket; its Activity log shows connection messages.
+
+The **Settings** tab provides configurable OBS transition and series-rotation delays, plus scoreboard team, game-marker, and background colors. These preferences are saved locally on the computer running the app. On-air scoreboard colors are sent to connected browser-source overlays and requested again when an overlay connects. The sponsor manager uploads logos to the app's local relay; connected overlays rotate through them at the configured interval and show `Images/rli_logo.png` when none are configured.
+
+## Install and Start
+
+For Windows users, download and run **RL to SOS Converter Setup** from the release. The installer creates Start Menu and desktop shortcuts. Launch the app from either shortcut; it starts the Rocket League converter, SOS WebSocket server, and overlay-controls relay together. No Node.js installation or separate relay window is required.
+
+The installer creates an **Overlay Pages** folder in the installation folder. It contains the six OBS pages, their CSS/JavaScript/image assets, and a `README.txt` user guide. The guide opens automatically when installation finishes. In OBS, add the appropriate HTML page from this folder as a local browser source. Keep the application running while using the broadcast pages; uploaded team and sponsor logos are stored in the current Windows user's app data so they remain available after updates and reinstalls.
+
+Windows may display a SmartScreen warning because release executables are currently unsigned.
 
 ## What It Does
 
@@ -29,6 +41,7 @@ These are currently hardcoded:
 
 - Rocket League input: `127.0.0.1:49123`
 - SOS-compatible WebSocket output: `0.0.0.0:49122`
+- Overlay controls relay: `127.0.0.1:49322` (started by the Electron app)
 
 Local overlays can connect to:
 
@@ -152,6 +165,16 @@ Start the app locally:
 npm start
 ```
 
+Run the Electron app locally:
+
+```powershell
+npm start
+```
+
+The development app also starts the overlay-controls relay automatically. `start_sos.bat` is only needed when testing legacy browser-source pages without the Electron app; do not run it at the same time as the app because both use port `49322`.
+
+The desktop app uses one native control-room page and packages its shared overlay scripts, pages, styles, and image assets in `resources/legacy-ui`.
+
 Build Windows release artifacts:
 
 ```powershell
@@ -164,17 +187,13 @@ Release output is written to:
 release/
 ```
 
-The build currently creates both an installer and a portable executable.
+The Windows build creates both an NSIS installer and a portable executable. The installer is recommended for most users; the portable build can be run without installation.
 
 ## Notes on Releases
 
 Current builds are unsigned. Windows SmartScreen may warn users when opening downloaded `.exe` files.
 
-## Icon Attribution
-
-The app icon is from Flaticon and requires attribution when used under the free license:
-
-Icon from [Flaticon](https://www.flaticon.com/).
+The application window, tray, and Windows executable use `../Images/rli_logo.ico`.
 
 ## License
 

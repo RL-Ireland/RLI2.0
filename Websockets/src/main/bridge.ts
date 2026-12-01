@@ -1,12 +1,15 @@
 import { BrowserWindow } from "electron";
+import path from "path";
 import { mapRlEventToSosMessages } from "../shared/mapping/eventMapper";
 import { config } from "./config";
+import { OverlayRelay } from "./overlayRelay";
 import { RlTcpClient } from "./rlTcpClient";
 import { SosWebSocketServer } from "./sosWebSocketServer";
 
 export interface BridgeStatus {
   rlStatus: string;
   wsStatus: string;
+  relayStatus: string;
   clientCount: number;
   logs: string[];
 }
@@ -19,13 +22,23 @@ export class Bridge {
   });
 
   private readonly wsServer = new SosWebSocketServer(config.sosWebSocketHost, config.sosWebSocketPort);
+  private readonly overlayRelay: OverlayRelay;
   private window?: BrowserWindow;
   private status: BridgeStatus = {
     rlStatus: "idle",
     wsStatus: "idle",
+    relayStatus: "connecting",
     clientCount: 0,
     logs: []
   };
+
+  constructor(userDataPath: string) {
+    this.overlayRelay = new OverlayRelay(
+      config.overlayRelayHost,
+      config.overlayRelayPort,
+      path.join(userDataPath, "Images", "teams")
+    );
+  }
 
   attachWindow(window: BrowserWindow): void {
     this.window = window;
@@ -34,10 +47,11 @@ export class Bridge {
         this.window = undefined;
       }
     });
+    window.webContents.once("did-finish-load", () => this.pushStatus());
     this.pushStatus();
   }
 
-  start(): void {
+  async start(): Promise<void> {
     this.wsServer.on("status", (status) => {
       this.status.wsStatus = status;
       this.log(`SOS WebSocket server ${status} on ${config.sosWebSocketHost}:${config.sosWebSocketPort}`);
@@ -48,7 +62,17 @@ export class Bridge {
       this.pushStatus();
     });
 
-    this.wsServer.on("error", (error) => this.log(`WebSocket error: ${error.message}`));
+    this.wsServer.on("error", (error) => this.log(`SOS WebSocket error: ${error.message}`));
+
+    this.overlayRelay.on("status", (status) => {
+      this.status.relayStatus = status;
+      this.pushStatus();
+    });
+    this.overlayRelay.on("clientCount", (count) => {
+      this.log(`Overlay relay clients: ${count}`);
+    });
+    this.overlayRelay.on("log", (message) => this.log(message));
+    this.overlayRelay.on("error", (error) => this.log(`Overlay relay error: ${error.message}`));
 
     this.rlClient.on("status", (status) => {
       this.status.rlStatus = status;
@@ -65,6 +89,7 @@ export class Bridge {
       this.pushStatus();
     });
 
+    await this.overlayRelay.start();
     this.wsServer.start();
     this.rlClient.start();
   }
@@ -72,6 +97,8 @@ export class Bridge {
   stop(): void {
     this.rlClient.stop();
     this.wsServer.stop();
+    this.overlayRelay.stop();
+    this.pushStatus();
   }
 
   private log(message: string): void {

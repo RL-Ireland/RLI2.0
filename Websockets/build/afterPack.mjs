@@ -7,7 +7,7 @@ export default async function afterPack(context) {
   }
 
   const exePath = path.join(context.appOutDir, `${context.packager.appInfo.productFilename}.exe`);
-  const iconPath = path.join(context.packager.projectDir, "assets", "icon.ico");
+  const iconPath = path.resolve(context.packager.projectDir, "..", "Images", "rli_logo.ico");
 
   await rcedit(exePath, {
     icon: iconPath

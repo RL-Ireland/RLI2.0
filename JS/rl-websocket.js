@@ -5,6 +5,9 @@ const WsSubscribers = {
     registerQueue: [],
     init: function (port, debug, debugFilters) {
         port = port || 49122;
+        if (WsSubscribers.webSocket && WsSubscribers.webSocket.readyState < WebSocket.CLOSING) {
+            return;
+        }
         debug = debug || false;
         if (debug) {
             if (debugFilters !== undefined) {
@@ -75,7 +78,7 @@ const WsSubscribers = {
                 if (!WsSubscribers.__subscribers[c].hasOwnProperty(e)) {
                     WsSubscribers.__subscribers[c][e] = [];
                     if (WsSubscribers.webSocketConnected) {
-                        WsSubscribers2.send("wsRelay", "register", `${c}:${e}`);
+                        WsSubscribers.send("wsRelay", "register", `${c}:${e}`);
                     } else {
                         WsSubscribers.registerQueue.push(`${c}:${e}`);
                     }

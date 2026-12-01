@@ -5,6 +5,9 @@ const WsSubscribers2 = {
     registerQueue: [],
     init: function (port, debug, debugFilters) {
         port = port || 49322;
+        if (WsSubscribers2.webSocket && WsSubscribers2.webSocket.readyState < WebSocket.CLOSING) {
+            return;
+        }
         debug = debug || false;
         if (debug) {
             if (debugFilters !== undefined) {
@@ -14,7 +17,7 @@ const WsSubscribers2 = {
                 console.warn("To use filters, pass in an array of 'channel:event' strings to the second parameter of the init function");
             }
         }
-        WsSubscribers2.webSocket = new WebSocket("ws://localhost:" + port);
+        WsSubscribers2.webSocket = new WebSocket("ws://127.0.0.1:" + port);
         WsSubscribers2.webSocket.onmessage = function (event) {
             let jEvent = JSON.parse(event.data);
 
@@ -119,3 +122,5 @@ const WsSubscribers2 = {
         }
     }
 };
+
+WsSubscribers2.init(49322, false);

@@ -1,0 +1,130 @@
+RLI OVERLAY CONTROLLER - QUICK START
+====================================
+
+After installation, the OBS browser-source files are in:
+
+  <installation folder>\Overlay Pages
+
+The installer opens this guide when installation finishes. The default
+installation location is under Program Files, unless you choose another
+folder in the installer.
+
+OBS BROWSER SOURCES
+-------------------
+
+1. Start RLI Overlay Controller and leave it running during the broadcast.
+   The app starts the local Rocket League/SOS and overlay-control services.
+2. In OBS, add a Browser source for each graphic you need.
+3. Enable "Local file" and browse to the corresponding HTML file inside the
+   installed "Overlay Pages" folder.
+4. Set the source width and height to 1920 x 1080. The supplied pages and
+   styles are designed for a 1920 x 1080 canvas.
+5. Keep the CSS, JS, and Images folders next to the HTML files. Do not move
+   individual HTML files out of "Overlay Pages".
+6. If a graphic does not appear, refresh the Browser source after confirming
+   the app is running.
+
+Available pages:
+
+  overlay.html       In-game scoreboard and match overlay
+  replay.html        Goal replay graphic
+  Stats-Table.html   Player/statistics table
+  casters.html       Caster layout
+  BRB.html           Be-right-back layout
+  starting soon.html Starting-soon layout
+
+The in-game overlay, replay, and stats pages listen to Rocket League game
+events. Caster, BRB, and Starting Soon pages show the broadcast lineup and
+headline/ticker information sent from the control room. Pages using external
+web fonts or placeholder artwork may need internet access.
+
+WINDOWS INSTALLATION
+--------------------
+
+The Windows installer imports the bundled OBS scene collection. It uses a
+private Python runtime inside the installation folder for the scene importer
+and installs OBS Studio if it is missing. An internet connection is required
+to download the private runtime, OBS Scene Transporter, and a missing OBS
+installation. The installer also checks for and installs Microsoft's Visual
+C++ runtime required by OBS. Close OBS when prompted; select Retry after
+closing it to continue the import. The installer prepares OBS's scene storage
+folder before importing and rewrites local browser-source paths to the
+installed "Overlay Pages" files, so OBS does not need to be opened first.
+If setup reports Windows Installer error 1618, wait for the other installation
+to finish, then select Retry.
+During prerequisite setup and scene import, a progress window shows the
+current step. Setup diagnostics are saved in
+%LOCALAPPDATA%\RLI Overlay Controller\setup.log.
+
+CONTROL ROOM
+------------
+
+Match Controller
+
+  Team names: Rocket League mode uses live game team names. Custom Series
+  mode uses the names and logos entered in the series controls.
+  Tournament name and stage: Enter the short event label and stage, then
+  press the adjacent Set button to publish each value to the overlay.
+  Series format: Select Show Match or Best of 3, 5, 7, or 9. This controls
+  the series game markers and when a series is considered complete.
+  Blue/Orange + and -: Adjust the current series' game-win totals. Use Reset
+  to clear the current match/series display when starting over.
+  OBS IP, port, password: Connection details for OBS's WebSocket server.
+  Enable the WebSocket server in OBS (Tools > WebSocket Server Settings)
+  and use the same address, port, and password in the app. OBS commonly
+  uses port 4455, but use the value configured in OBS.
+
+Current Series (on air)
+
+  This is the live matchup displayed on broadcast graphics. Enter the series
+  name, team names and logos, and series format. Its scores are controlled
+  by the Blue/Orange controls in Match Controller. Visibility controls
+  whether the matchup is shown in layouts that support it.
+
+Upcoming Series
+
+  These are the queued matchups that will follow the on-air series. Enter
+  each matchup's name, teams, logos, format, and starting scores. The scores
+  in the upcoming queue are editable; the on-air score is controlled
+  separately. Use the visibility option to show or hide a queued matchup
+  where supported. Shift Lineup promotes the next queued matchup to on-air.
+  Reset clears the selected series' values.
+
+Headline and Ticker
+
+  Headline: The main announcement shown on layouts that include a headline.
+  Ticker messages 1-4: Text items that scroll across the caster, BRB, and
+  starting-soon layouts. Leave a field blank to omit that item.
+
+Settings
+
+  Transition delays are in milliseconds. They control the delay before the
+  app requests an OBS scene change for a replay, scoreboard, talking scene,
+  or series rotation. Scene names used by automatic OBS transitions are
+  Gameplay, Replay, Scoreboard, and Talking; create matching scenes in OBS.
+  Team, marker, scoreboard, and overlay colors customize the corresponding
+  graphics. Sponsor logos can be added, replaced, or removed, and the
+  rotation interval controls how often a different sponsor appears. With no
+  sponsor logos configured, the logo fallback is rli_logo.png.
+  Settings are stored on this computer and persist after restarting the app.
+
+Status Dock
+
+  Rocket League TCP, SOS WebSocket, and overlay relay indicate the state of
+  the app's local services. The activity log provides connection details.
+  Keep the app open while OBS browser sources are in use.
+
+TROUBLESHOOTING
+---------------
+
+  • If OBS shows a blank page, confirm the local file path and that the
+    Overlay Pages folder structure has not been changed. Then refresh the
+    Browser source.
+  • If game graphics do not update, make sure Rocket League is running and
+    its Stats API is enabled. The app expects the API on port 49123.
+  • If OBS scene changes do not work, check the OBS WebSocket address,
+    port, password, and that the scene names match the names above.
+  • The app's local WebSocket services use ports 49122 and 49322. Close
+    another copy of the app or any other service that is already using them.
+  • Sponsor and team logos uploaded in the control room are stored in the
+    current Windows user's app data and are not kept in this install folder.

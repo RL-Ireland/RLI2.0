@@ -1,15 +1,16 @@
 {
-  "name": "bakkes-rl-converter",
-  "version": "1.0.2",
-  "description": "Rocket League Stats API to SOS/BakkesMod WebSocket converter.",
+  "name": "rli-overlay-controller",
+  "version": "3.1.6",
+  "description": "Rocket League Stats API Controller",
   "main": "dist/src/main/electronMain.js",
   "scripts": {
     "build": "tsc",
     "start": "npm run build && electron .",
     "dev": "npm run build && electron .",
-    "test": "npm run build && node dist/test/mapper.test.js",
-    "dist": "npm run build && set CSC_IDENTITY_AUTO_DISCOVERY=false&& electron-builder --win",
-    "dist:dir": "npm run build && set CSC_IDENTITY_AUTO_DISCOVERY=false&& electron-builder --win --dir"
+    "test": "npm run build && node dist/test/mapper.test.js && node dist/test/overlayRelay.test.js",
+    "prepare:icon": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File build/prepareIcon.ps1",
+    "dist": "npm run prepare:icon && npm run build && set CSC_IDENTITY_AUTO_DISCOVERY=false&& electron-builder --win",
+    "dist:dir": "npm run prepare:icon && npm run build && set CSC_IDENTITY_AUTO_DISCOVERY=false&& electron-builder --win --dir"
   },
   "keywords": [
     "rocket-league",
@@ -19,23 +20,15 @@
     "websocket",
     "electron"
   ],
-  "author": "PollieDev",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/PollieDev/sos-rl-converter.git"
-  },
-  "bugs": {
-    "url": "https://github.com/PollieDev/sos-rl-converter/issues"
-  },
-  "homepage": "https://github.com/PollieDev/sos-rl-converter#readme",
+  "author": "P1ay3r0ne",
   "license": "MIT",
   "engines": {
     "node": ">=24.15.0",
     "npm": ">=11.13.0"
   },
   "build": {
-    "appId": "com.bakkesrl.converter",
-    "productName": "RL to SOS Converter",
+    "appId": "com.rli.overlay.controller",
+    "productName": "RLI Overlay Controller",
     "directories": {
       "output": "release"
     },
@@ -44,6 +37,98 @@
       "src/renderer/**/*",
       "assets/**/*",
       "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../JS",
+        "to": "legacy-ui/JS"
+      },
+      {
+        "from": "../Images",
+        "to": "legacy-ui/Images"
+      },
+      {
+        "from": "../Assets/scenes.zip",
+        "to": "scenes.zip"
+      },
+      {
+        "from": "../CSS",
+        "to": "legacy-ui/CSS"
+      },
+      {
+        "from": "../overlay.html",
+        "to": "legacy-ui/overlay.html"
+      },
+      {
+        "from": "../replay.html",
+        "to": "legacy-ui/replay.html"
+      },
+      {
+        "from": "../Stats-Table.html",
+        "to": "legacy-ui/Stats-Table.html"
+      },
+      {
+        "from": "../casters.html",
+        "to": "legacy-ui/casters.html"
+      },
+      {
+        "from": "../BRB.html",
+        "to": "legacy-ui/BRB.html"
+      },
+      {
+        "from": "../starting soon.html",
+        "to": "legacy-ui/starting soon.html"
+      }
+    ],
+    "extraFiles": [
+      {
+        "from": "../overlay.html",
+        "to": "Overlay Pages/overlay.html"
+      },
+      {
+        "from": "../replay.html",
+        "to": "Overlay Pages/replay.html"
+      },
+      {
+        "from": "../Stats-Table.html",
+        "to": "Overlay Pages/Stats-Table.html"
+      },
+      {
+        "from": "../casters.html",
+        "to": "Overlay Pages/casters.html"
+      },
+      {
+        "from": "../BRB.html",
+        "to": "Overlay Pages/BRB.html"
+      },
+      {
+        "from": "../starting soon.html",
+        "to": "Overlay Pages/starting soon.html"
+      },
+      {
+        "from": "../CSS",
+        "to": "Overlay Pages/CSS"
+      },
+      {
+        "from": "../JS",
+        "to": "Overlay Pages/JS"
+      },
+      {
+        "from": "../Images/rli_logo.png",
+        "to": "Overlay Pages/Images/rli_logo.png"
+      },
+      {
+        "from": "../Images/8.png",
+        "to": "Overlay Pages/Images/8.png"
+      },
+      {
+        "from": "../Images/teams/default.png",
+        "to": "Overlay Pages/Images/teams/default.png"
+      },
+      {
+        "from": "USER_GUIDE.txt",
+        "to": "Overlay Pages/README.txt"
+      }
     ],
     "afterPack": "build/afterPack.mjs",
     "win": {
@@ -62,13 +147,14 @@
           ]
         }
       ],
-      "icon": "assets/icon.ico"
+      "icon": "../Images/rli_logo.ico"
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "createStartMenuShortcut": true
+      "createStartMenuShortcut": true,
+      "include": "build/installer.nsh"
     }
   },
   "dependencies": {

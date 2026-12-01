@@ -35,6 +35,10 @@ async function handleLogoSave(senderConnectionId, data, connections) {
 
     // Determine file extension
     const ext = path.extname(fileName || '').toLowerCase() || '.png';
+    if (teamId.startsWith('sponsor-') && !['.png', '.jpg', '.jpeg', '.gif', '.webp'].includes(ext)) {
+        warn.wb(`Unsupported sponsor logo format from ${senderConnectionId}`);
+        return;
+    }
     const safeTeamId = teamId.replace(/[^a-zA-Z0-9_-]/g, '_');
     const newFileName = `${safeTeamId}${ext}`;
     const filePath = path.join(TEAMS_DIR, newFileName);

@@ -18,7 +18,7 @@ var currentOrangeScore = 0;
 
 var blueName = document.getElementById('blueTeamName');
 var blueScore = document.getElementById('blueScore');
-var blueImg = document.getElementById('blueImg');;
+var blueImg = document.getElementById('blueImg');
 var blue1 = document.getElementById('blueG1');
 var blue2 = document.getElementById('blueG2');
 var blue3 = document.getElementById('blueG3');
@@ -27,15 +27,76 @@ var blue5 = document.getElementById('blueG5');
 
 var orangeName = document.getElementById('orangeTeamName');
 var orangeScore = document.getElementById('orangeScore');
-var orangeImg = document.getElementById('orangeImg');;
+var orangeImg = document.getElementById('orangeImg');
 var Orange1 = document.getElementById('orangeG1');
 var Orange2 = document.getElementById('orangeG2');
 var Orange3 = document.getElementById('orangeG3');
 var Orange4 = document.getElementById('orangeG4');
 var Orange5 = document.getElementById('orangeG5');
 
+function setIntegratedText(id, value) {
+    const element = document.getElementById(id);
+    if (element) {
+        element.textContent = value;
+    }
+}
+
+function getControllerDelay(setting, fallback) {
+    const delay = window.broadcastSettings?.[setting];
+    return Number.isInteger(delay) && delay >= 0 && delay <= 60000 ? delay : fallback;
+}
+
+function getControllerColor(setting, fallback) {
+    const configuredColor = window.broadcastSettings?.[setting];
+    if (configuredColor) {
+        return configuredColor;
+    }
+    if (window.getOverlayMarkerColor) {
+        const team = setting === "orangeMarker" ? "orange" : "blue";
+        return window.getOverlayMarkerColor(team, setting !== "inactiveMarker");
+    }
+    return fallback;
+}
+
+function applyControllerMarkerColors() {
+    for (let game = 1; game <= 5; game++) {
+        const blueMarker = document.getElementById(`blueG${game}`);
+        const orangeMarker = document.getElementById(`orangeG${game}`);
+        if (blueMarker) {
+            blueMarker.style.color = game <= blueCount
+                ? getControllerColor("blueMarker", "#2ed8ff")
+                : getControllerColor("inactiveMarker", "#617282");
+        }
+        if (orangeMarker) {
+            orangeMarker.style.color = game <= orangeCount
+                ? getControllerColor("orangeMarker", "#ffcd2e")
+                : getControllerColor("inactiveMarker", "#617282");
+        }
+    }
+}
+
+window.applyControllerSettings = applyControllerMarkerColors;
+
+function resizeControllerTeamNames() {
+    $('#blueTeamNameArea').textfill({ innerTag: 'strong', maxFontPixels: 25, widthOnly: true });
+    $('#orangeTeamNameArea').textfill({ innerTag: 'strong', maxFontPixels: 25, widthOnly: true });
+}
+
+window.addEventListener('resize', resizeControllerTeamNames);
+
+function setControllerLogo(image, logoPath) {
+    if (window.bridgeApi && typeof logoPath === "string" && logoPath.startsWith("Images/")) {
+        window.bridgeApi.getLegacyAssetUrl(logoPath).then((imageUrl) => {
+            image.src = imageUrl;
+        }).catch((error) => console.error("Unable to load team logo:", error));
+        return;
+    }
+
+    image.src = logoPath;
+}
+
 wait(10000).then(() => {
-    WsSubscribers.init(49122, true);
+    WsSubscribers.init(49122, false);
 });
 $(() => {
     WsSubscribers.subscribe("game", "update_state", (d) => {
@@ -46,16 +107,16 @@ $(() => {
         currentOrangeScore = d['game']['teams'][1]['score'];
         orangeScore.innerHTML = (d['game']['teams'][1]['score']);
         gameText.innerHTML = ("GAME " + gameNumber);
-        $('#orangeTeamNameArea').textfill({ maxFontPixels: 25 });
-        $('#blueTeamNameArea').textfill({ maxFontPixels: 25 });
+        setIntegratedText("headerGameLabel", `GAME ${gameNumber} · ${seriesTitle}`);
 
         if (autoNames == true) {
-            blueName.innerHTML = (blueTeamName);
-            orangeName.innerHTML = (orangeTeamName);
+            blueName.textContent = blueTeamName;
+            orangeName.textContent = orangeTeamName;
 
-            blueImg.src = "Images/rli_logo.png";
-            orangeImg.src = "Images/rli_logo.png";
+            setControllerLogo(blueImg, "Images/rli_logo.png");
+            setControllerLogo(orangeImg, "Images/rli_logo.png");
         }
+        resizeControllerTeamNames();
 
         timeLeft = parseInt(d['game']['time_seconds']);
         var m = Math.floor(timeLeft / 60);
@@ -77,40 +138,43 @@ $(() => {
     WsSubscribers.subscribe("game", "match_ended", (e) => {
         if (e['winner_team_num'] == 0) {
             if (blueCount == 0) {
-                blue1.style.color = "#2ed8ff";
+                blue1.style.color = getControllerColor("blueMarker", "#2ed8ff");
                 blueCount = 1;
             } else if (blueCount == 1) {
-                blue2.style.color = "#2ed8ff";
+                blue2.style.color = getControllerColor("blueMarker", "#2ed8ff");
                 blueCount = 2;
             } else if (blueCount == 2) {
-                blue3.style.color = "#2ed8ff";
+                blue3.style.color = getControllerColor("blueMarker", "#2ed8ff");
                 blueCount = 3;
             } else if (blueCount == 3) {
-                blue4.style.color = "#2ed8ff";
+                blue4.style.color = getControllerColor("blueMarker", "#2ed8ff");
                 blueCount = 4;
             } else if (blueCount == 4) {
-                blue5.style.color = "#2ed8ff";
+                blue5.style.color = getControllerColor("blueMarker", "#2ed8ff");
                 blueCount = 5;
             }
         } else {
             if (orangeCount == 0) {
-                Orange1.style.color = "#ffcd2e";
+                Orange1.style.color = getControllerColor("orangeMarker", "#ffcd2e");
                 orangeCount = 1;
             } else if (orangeCount == 1) {
-                Orange2.style.color = "#ffcd2e";
+                Orange2.style.color = getControllerColor("orangeMarker", "#ffcd2e");
                 orangeCount = 2;
             } else if (orangeCount == 2) {
-                Orange3.style.color = "#ffcd2e";
+                Orange3.style.color = getControllerColor("orangeMarker", "#ffcd2e");
                 orangeCount = 3;
             } else if (orangeCount == 3) {
-                Orange4.style.color = "#ffcd2e";
+                Orange4.style.color = getControllerColor("orangeMarker", "#ffcd2e");
                 orangeCount = 4;
             } else if (orangeCount == 4) {
-                Orange5.style.color = "#ffcd2e";
+                Orange5.style.color = getControllerColor("orangeMarker", "#ffcd2e");
                 orangeCount = 5;
             }
         }
+        setIntegratedText("blueSeriesCount", blueCount);
+        setIntegratedText("orangeSeriesCount", orangeCount);
         gameNumber++;
+        setIntegratedText("headerGameLabel", `GAME ${gameNumber} · ${seriesTitle}`);
     });
 
     WsSubscribers.subscribe("game", "pre_countdown_begin", (e) => {
@@ -127,21 +191,17 @@ $(() => {
         }
         // should be gameplay scene at this point
         let currentScene = getScene();
-        console.log(blueCount);
-        console.log(orangeCount);
 
-        let = isEndedScene = checkIfSeriesEnded();
-        scene = checkIfSeriesEnded();
-
-        console.log(currentScene);
-        if (currentScene != scene) {
-            wait(2000).then(() => {
+        let isEndedScene = checkControllerSeriesScene();
+        scene = checkControllerSeriesScene();
+if (currentScene != scene) {
+            wait(getControllerDelay("scoreboardTransitionMs", 2000)).then(() => {
                 scene = 'Scoreboard';
                 if (currentScene != nextScene) {
                     endOfGameSceneChange();
                 }
             });
-            wait(10000).then(() => {
+            wait(getControllerDelay("talkingTransitionMs", 10000)).then(() => {
                 scene = 'Talking';
                 if (scene == isEndedScene) {
                     callUpdate();
@@ -150,7 +210,7 @@ $(() => {
             });
         }
         else {
-            wait(2000).then(() => {
+            wait(getControllerDelay("scoreboardTransitionMs", 2000)).then(() => {
                 scene = 'Scoreboard';
                 if (currentScene != nextScene) {
                     endOfGameSceneChange();
@@ -160,13 +220,11 @@ $(() => {
         async function endOfGameSceneChange() {
             await window.changeScene(scene);
         }
-        console.log(seriesTitle);
-    });
+});
 
     WsSubscribers.subscribe("game", "goal_scored", (e) => {
-        console.log(e['goalspeed']);
-        if (e['goalspeed'] != 0 && e['goaltime'] != 0) {
-            wait(2000).then(() => {
+if (e['goalspeed'] != 0 && e['goaltime'] != 0) {
+            wait(getControllerDelay("replayTransitionMs", 2000)).then(() => {
                 async function obsSceneChange() {
                     await window.changeScene('Replay');
                 }
@@ -177,15 +235,14 @@ $(() => {
 
     WsSubscribers.subscribe("game", "goal_scored", (e) => {
         let scene = 'Gameplay';
-        console.log(e);
-        if (e['goalspeed'] == 0 && e['goaltime'] == 0) {
+if (e['goalspeed'] == 0 && e['goaltime'] == 0) {
             if (timeLeft == 0 && (currentBlueScore != currentOrangeScore)) {
                 scene = 'Scoreboard';
-                wait(1100).then(() => { obsSceneChange(); });
-                let isEnded = checkIfSeriesEnded();
+                wait(getControllerDelay("goalScoreboardTransitionMs", 1100)).then(() => { obsSceneChange(); });
+                let isEnded = checkControllerSeriesScene();
                 if (isEnded == 'Talking') {
                     scene = 'Talking';
-                    wait(10000).then(() => { obsSceneChange(); }).then(callUpdate());
+                    wait(getControllerDelay("talkingTransitionMs", 10000)).then(() => { obsSceneChange(); }).then(callUpdate());
                 }
             } else {
                 obsSceneChange();
@@ -201,14 +258,10 @@ $('#update').click(function () {
     callUpdate()
 });
 
-wait(10000).then(() => {
-    WsSubscribers2.init(49322, true);
-});
 $(".controller-container .controller-general-info .controller-tourney-abbrv-area .controller-button").click(function () {
     var i = document.getElementById("tourneyAbbrv").value.toUpperCase();
     $(".controller-container .rlis-overlay-tourney-area .rlis-overlay-tourney-top .rlis-overlay-tourney-info-area .rlis-overlay-tourney-text").text(i);
-    console.log("sent");
-    WsSubscribers2.send("tournament", "abbrv", i);
+WsSubscribers2.send("tournament", "abbrv", i);
 });
 
 $(".controller-container .controller-general-info .controller-tourney-stage-area .controller-button01").click(function () {
@@ -249,6 +302,7 @@ $("#disconnect").click(function () {
 $(".controller-container .controller-general-info .controller-no-series-area .button").click(function () {
     seriesTitle = "Show Match";
     bestOF = 1;
+    window.currentSeriesFormat = "Show Match";
     WsSubscribers2.send("series", "none", seriesTitle);
     resetSeries(seriesTitle);
 });
@@ -256,6 +310,7 @@ $(".controller-container .controller-general-info .controller-no-series-area .bu
 $(".controller-container .controller-general-info .controller-no-series-area .button01").click(function () {
     seriesTitle = "BO3";
     bestOF = 3;
+    window.currentSeriesFormat = "Bo3";
     WsSubscribers2.send("series", "bo3", seriesTitle);
     resetSeries(seriesTitle);
 });
@@ -263,6 +318,7 @@ $(".controller-container .controller-general-info .controller-no-series-area .bu
 $(".controller-container .controller-general-info .controller-no-series-area .button02").click(function () {
     seriesTitle = "BO5";
     bestOF = 5;
+    window.currentSeriesFormat = "Bo5";
     WsSubscribers2.send("series", "bo5", seriesTitle);
     resetSeries(seriesTitle);
 });
@@ -270,6 +326,7 @@ $(".controller-container .controller-general-info .controller-no-series-area .bu
 $(".controller-container .controller-general-info .controller-no-series-area .button03").click(function () {
     seriesTitle = "BO7";
     bestOF = 7;
+    window.currentSeriesFormat = "Bo7";
     WsSubscribers2.send("series", "bo7", seriesTitle);
     resetSeries(seriesTitle);
 });
@@ -277,6 +334,7 @@ $(".controller-container .controller-general-info .controller-no-series-area .bu
 $(".controller-container .controller-general-info .controller-no-series-area .button04").click(function () {
     seriesTitle = "BO9";
     bestOF = 9;
+    window.currentSeriesFormat = "Bo9";
     WsSubscribers2.send("series", "bo9", seriesTitle);
     resetSeries(seriesTitle);
 });
@@ -284,89 +342,101 @@ $(".controller-container .controller-general-info .controller-no-series-area .bu
 $("#bluePlus").click(function () {
     var i = 1;
     if (blueCount == 0) {
-        blue1.style.color = "#2ed8ff";
+        blue1.style.color = getControllerColor("blueMarker", "#2ed8ff");
         blueCount = 1;
     } else if (blueCount == 1) {
-        blue2.style.color = "#2ed8ff";
+        blue2.style.color = getControllerColor("blueMarker", "#2ed8ff");
         blueCount = 2;
     } else if (blueCount == 2) {
-        blue3.style.color = "#2ed8ff";
+        blue3.style.color = getControllerColor("blueMarker", "#2ed8ff");
         blueCount = 3;
     } else if (blueCount == 3) {
-        blue4.style.color = "#2ed8ff";
+        blue4.style.color = getControllerColor("blueMarker", "#2ed8ff");
         blueCount = 4;
     } else if (blueCount == 4) {
-        blue5.style.color = "#2ed8ff";
+        blue5.style.color = getControllerColor("blueMarker", "#2ed8ff");
         blueCount = 5;
     }
     gameNumber += 1;
     gameText.innerHTML = ("GAME " + gameNumber);
+    setIntegratedText("blueSeriesCount", blueCount);
+    setIntegratedText("current-series-score-a-value", blueCount);
+    setIntegratedText("headerGameLabel", `GAME ${gameNumber} · ${seriesTitle}`);
     WsSubscribers2.send("series", "BluePlus", i);
 });
 $("#blueMinus").click(function () {
     var i = 1;
     if (blueCount == 5) {
-        blue5.style.color = "#000";
+        blue5.style.color = getControllerColor("inactiveMarker", "#617282");
         blueCount = 4;
     } else if (blueCount == 4) {
-        blue4.style.color = "#000";
+        blue4.style.color = getControllerColor("inactiveMarker", "#617282");
         blueCount = 3;
     } else if (blueCount == 3) {
-        blue3.style.color = "#000";
+        blue3.style.color = getControllerColor("inactiveMarker", "#617282");
         blueCount = 2;
     } else if (blueCount == 2) {
-        blue2.style.color = "#000";
+        blue2.style.color = getControllerColor("inactiveMarker", "#617282");
         blueCount = 1;
     } else if (blueCount == 1) {
-        blue1.style.color = "#000";
+        blue1.style.color = getControllerColor("inactiveMarker", "#617282");
         blueCount = 0;
     }
     gameNumber -= 1;
     gameText.innerHTML = ("GAME " + gameNumber);
+    setIntegratedText("blueSeriesCount", blueCount);
+    setIntegratedText("current-series-score-a-value", blueCount);
+    setIntegratedText("headerGameLabel", `GAME ${gameNumber} · ${seriesTitle}`);
     WsSubscribers2.send("series", "BlueMinus", i);
 });
 $("#orangePlus").click(function () {
     var i = 1;
     if (orangeCount == 0) {
-        Orange1.style.color = "#ffcd2e";
+        Orange1.style.color = getControllerColor("orangeMarker", "#ffcd2e");
         orangeCount = 1;
     } else if (orangeCount == 1) {
-        Orange2.style.color = "#ffcd2e";
+        Orange2.style.color = getControllerColor("orangeMarker", "#ffcd2e");
         orangeCount = 2;
     } else if (orangeCount == 2) {
-        Orange3.style.color = "#ffcd2e";
+        Orange3.style.color = getControllerColor("orangeMarker", "#ffcd2e");
         orangeCount = 3;
     } else if (orangeCount == 3) {
-        Orange4.style.color = "#ffcd2e";
+        Orange4.style.color = getControllerColor("orangeMarker", "#ffcd2e");
         orangeCount = 4;
     } else if (orangeCount == 4) {
-        Orange5.style.color = "#ffcd2e";
+        Orange5.style.color = getControllerColor("orangeMarker", "#ffcd2e");
         orangeCount = 5;
     }
     gameNumber += 1;
     gameText.innerHTML = ("GAME " + gameNumber);
+    setIntegratedText("orangeSeriesCount", orangeCount);
+    setIntegratedText("current-series-score-b-value", orangeCount);
+    setIntegratedText("headerGameLabel", `GAME ${gameNumber} · ${seriesTitle}`);
     WsSubscribers2.send("series", "OrangePlus", i);
 });
 $("#orangeMinus").click(function () {
     var i = 1;
     if (orangeCount == 5) {
-        Orange5.style.color = "#000";
+        Orange5.style.color = getControllerColor("inactiveMarker", "#617282");
         orangeCount = 4;
     } else if (orangeCount == 4) {
-        Orange4.style.color = "#000";
+        Orange4.style.color = getControllerColor("inactiveMarker", "#617282");
         orangeCount = 3;
     } else if (orangeCount == 3) {
-        Orange3.style.color = "#000";
+        Orange3.style.color = getControllerColor("inactiveMarker", "#617282");
         orangeCount = 2;
     } else if (orangeCount == 2) {
-        Orange2.style.color = "#000";
+        Orange2.style.color = getControllerColor("inactiveMarker", "#617282");
         orangeCount = 1;
     } else if (orangeCount == 1) {
-        Orange1.style.color = "#000";
+        Orange1.style.color = getControllerColor("inactiveMarker", "#617282");
         orangeCount = 0;
     }
     gameNumber -= 1;
     gameText.innerHTML = ("GAME " + gameNumber);
+    setIntegratedText("orangeSeriesCount", orangeCount);
+    setIntegratedText("current-series-score-b-value", orangeCount);
+    setIntegratedText("headerGameLabel", `GAME ${gameNumber} · ${seriesTitle}`);
     WsSubscribers2.send("series", "OrangeMinus", i);
 });
 
@@ -469,26 +539,59 @@ function resetSeries(seriesType) {
                 }
                 break;
         }
-        currentBlueGame.style.color = "#000";
-        currentOrangeGame.style.color = "#000";
+        currentBlueGame.style.color = getControllerColor("inactiveMarker", "#617282");
+        currentOrangeGame.style.color = getControllerColor("inactiveMarker", "#617282");
         i++;
     }
     gameNumber = 1;
     blueCount = 0;
     orangeCount = 0;
+    setIntegratedText("blueSeriesCount", blueCount);
+    setIntegratedText("orangeSeriesCount", orangeCount);
+    setIntegratedText("current-series-score-a-value", blueCount);
+    setIntegratedText("current-series-score-b-value", orangeCount);
+    const formatSelect = document.getElementById("current-series-format-select");
+    if (formatSelect) {
+        formatSelect.value = ({
+        "Show Match": "Show Match",
+        BO3: "Bo3",
+        BO5: "Bo5",
+        BO7: "Bo7",
+        BO9: "Bo9"
+        })[seriesType] || "Bo9";
+    }
+    setIntegratedText("headerGameLabel", `GAME ${gameNumber} · ${seriesTitle}`);
     gameText.innerHTML = ("GAME " + gameNumber);
     $(".controller-container .rlis-overlay-overlay-top .rlis-overlay-scoreboard .rlis-overlay-scoreboard-bottom .rlis-overlay-info-area .rlis-overlay-info-area-right .rlis-overlay-info-right-text").text(seriesType);
 }
 
-function checkIfSeriesEnded() {
+window.setSeriesFormatFromSetup = function (format) {
+    const formatSettings = {
+        "Show Match": { title: "Show Match", bestOf: 1 },
+        Bo3: { title: "BO3", bestOf: 3 },
+        Bo5: { title: "BO5", bestOf: 5 },
+        Bo7: { title: "BO7", bestOf: 7 },
+        Bo9: { title: "BO9", bestOf: 9 }
+    };
+    const selected = formatSettings[format];
+    if (!selected) {
+        return;
+    }
+
+    seriesTitle = selected.title;
+    bestOF = selected.bestOf;
+    window.currentSeriesFormat = format;
+    resetSeries(seriesTitle);
+};
+
+function checkControllerSeriesScene() {
     switch (bestOF) {
         case 1:
             if (blueCount == 1 || orangeCount == 1) {
                 scene = 'Talking';
                 //updateSheet();
                 callUpdate();
-                resetSeries(seriesTitle);
-                WsSubscribers2.send("series", "none", seriesTitle);
+                window.scheduleSeriesRotation?.();
                 return scene;
             }
             else {
@@ -501,8 +604,7 @@ function checkIfSeriesEnded() {
                 scene = 'Talking';
                 //updateSheet();
                 callUpdate();
-                resetSeries(seriesTitle);
-                WsSubscribers2.send("series", "bo3", seriesTitle);
+                window.scheduleSeriesRotation?.();
                 return scene;
             }
             else {
@@ -515,8 +617,7 @@ function checkIfSeriesEnded() {
                 scene = 'Talking';
                 //updateSheet();
                 callUpdate();
-                resetSeries(seriesTitle);
-                WsSubscribers2.send("series", "bo5", seriesTitle);
+                window.scheduleSeriesRotation?.();
                 return scene;
             }
             else {
@@ -529,8 +630,7 @@ function checkIfSeriesEnded() {
                 scene = 'Talking';
                 //updateSheet();
                 callUpdate();
-                resetSeries(seriesTitle);
-                WsSubscribers2.send("series", "bo7", seriesTitle);
+                window.scheduleSeriesRotation?.();
                 return scene;
             }
             else {
@@ -543,8 +643,7 @@ function checkIfSeriesEnded() {
                 scene = 'Talking';
                 //updateSheet();
                 callUpdate();
-                resetSeries(seriesTitle);
-                WsSubscribers2.send("series", "bo9", seriesTitle);
+                window.scheduleSeriesRotation?.();
                 return scene;
             }
             else {
@@ -556,43 +655,40 @@ function checkIfSeriesEnded() {
 }
 
 
+function applyControllerSeriesData(result) {
+    document.getElementById('googleAuthText').innerHTML = "Auto Update Enabled";
+    WsSubscribers2.send("Games", "Info", result);
+    blueName.textContent = result['currentSeries']['teamA']['name'].toUpperCase();
+    orangeName.textContent = result['currentSeries']['teamB']['name'].toUpperCase();
+    resizeControllerTeamNames();
+    setControllerLogo(blueImg, result['currentSeries']['teamA']['logo']);
+    setControllerLogo(orangeImg, result['currentSeries']['teamB']['logo']);
+}
+
 var autoRun = window.setInterval(function () {
     if (autoUpdate == true) {
+        if (window.isIntegratedControlApp && typeof window.getOverlayData === "function") {
+            applyControllerSeriesData(window.getOverlayData());
+            return;
+        }
+
         let i = 1;
         WsSubscribers2.send("Data", "request", i);
         WsSubscribers2.subscribe("Data", "receive", (d) => {
-
-            console.log(d);
-
-            document.getElementById('googleAuthText').innerHTML = ("Auto Update Enabled");
-            const result = d;
-            WsSubscribers2.send("Games", "Info", result);
-            blueName.innerHTML = result['currentSeries']['teamA']['name'].toUpperCase();
-            orangeName.innerHTML = result['currentSeries']['teamB']['name'].toUpperCase();
-            $('#blueTeamNameArea').textfill({ maxFontPixels: 25, widthOnly: true });
-            $('#orangeTeamNameArea').textfill({ maxFontPixels: 25, widthOnly: true });
-            blueImg.src = result['currentSeries']['teamA']['logo'];
-            orangeImg.src = result['currentSeries']['teamB']['logo'];
+            applyControllerSeriesData(d);
         });
     }
 }, 30000);
 
 function callUpdate() {
+    if (window.isIntegratedControlApp && typeof window.getOverlayData === "function") {
+        applyControllerSeriesData(window.getOverlayData());
+        return;
+    }
 
     let i = 1;
     WsSubscribers2.send("Data", "request", i);
     WsSubscribers2.subscribe("Data", "receive", (d) => {
-
-        console.log(d);
-
-        document.getElementById('googleAuthText').innerHTML = ("Auto Update Enabled");
-        const result = d;
-        WsSubscribers2.send("Games", "Info", result);
-        blueName.innerHTML = result['currentSeries']['teamA']['name'].toUpperCase();
-        orangeName.innerHTML = result['currentSeries']['teamB']['name'].toUpperCase();
-        $('#blueTeamNameArea').textfill({ maxFontPixels: 25, widthOnly: true });
-        $('#orangeTeamNameArea').textfill({ maxFontPixels: 25, widthOnly: true });
-        blueImg.src = result['currentSeries']['teamA']['logo'];
-        orangeImg.src = result['currentSeries']['teamB']['logo'];
+        applyControllerSeriesData(d);
     });
 }

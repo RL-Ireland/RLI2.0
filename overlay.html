@@ -6,6 +6,7 @@
   <script src="JS/jquery.textfill.js"></script>
   <script src="JS/rl-websocket.js"></script>
   <script src="JS/tempWS.js"></script>
+  <script src="JS/overlay-settings.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Quantico:ital,wght@1,700&display=swap');
   </style>
@@ -143,8 +144,9 @@
       </div>
     </div>
     <div class="rlis-overlay-overlay-middle"></div>
-    <div class="rlis-overlay-overlay-bottom" id="specInfo">
-      <div class="rlis-overlay-bottom-divider">
+    <div class="rlis-overlay-overlay-bottom">
+      <img id="sponsorLogo" class="sponsor-logo-element" src="Images/rli_logo.png" alt="Sponsor logo" />
+      <div class="rlis-overlay-bottom-divider" id="specInfo">
         <div class="rlis-overlay-bottom-left">
           <span class="wrapper">
             <div class="rlis-overlay-stats-banner" id="playerSpectatingArea">

@@ -1,21 +1,93 @@
 import path from "path";
-import { app, BrowserWindow, Menu, Tray, Event } from "electron";
+import { existsSync } from "fs";
+import { app, BrowserWindow, dialog, ipcMain, Menu, shell, Tray } from "electron";
+import { fileURLToPath, pathToFileURL } from "url";
 import { Bridge } from "./bridge";
 
+const legacyScriptAssets = new Set([
+  "JS/jquery.textfill.js",
+  "JS/rl-websocket.js",
+  "JS/tempWS.js",
+  "JS/OBS.js",
+  "JS/controller.js",
+  "JS/series_setup.js"
+]);
 let mainWindow: BrowserWindow | undefined;
 let bridge: Bridge | undefined;
 let tray: Tray | undefined;
 let isQuitting = false;
 
+function getApplicationIconPath(): string {
+  return app.isPackaged
+    ? path.join(process.resourcesPath, "legacy-ui", "Images", "rli_logo.ico")
+    : path.resolve(app.getAppPath(), "..", "Images", "rli_logo.ico");
+}
+
+function getUserLogoDirectory(): string {
+  return path.join(app.getPath("userData"), "Images", "teams");
+}
+
+function isManagedLogoFileUrl(assetPath: string): boolean {
+  try {
+    const logoPath = path.resolve(fileURLToPath(assetPath));
+    const relativePath = path.relative(path.resolve(getUserLogoDirectory()), logoPath);
+    return relativePath !== "" &&
+      !relativePath.startsWith(`..${path.sep}`) &&
+      relativePath !== ".." &&
+      !path.isAbsolute(relativePath) &&
+      /^[a-zA-Z0-9_-]+\.(png|jpe?g|gif|webp)$/i.test(relativePath);
+  } catch {
+    return false;
+  }
+}
+
+ipcMain.handle("legacy-asset-url", (_event, assetPath: string) => {
+  if (typeof assetPath !== "string") {
+    throw new Error("Invalid broadcast control asset.");
+  }
+
+  if (assetPath.startsWith("file:")) {
+    if (!isManagedLogoFileUrl(assetPath)) {
+      throw new Error("Unknown broadcast control asset.");
+    }
+    return assetPath;
+  }
+
+  const isScriptAsset = legacyScriptAssets.has(assetPath);
+  const isLogoAsset = assetPath === "Images/rli_logo.png";
+  const isTeamLogoAsset = /^Images\/teams\/[a-zA-Z0-9_-]+\.[a-zA-Z0-9]+$/.test(assetPath);
+  if (!isScriptAsset && !isLogoAsset && !isTeamLogoAsset) {
+    throw new Error("Unknown broadcast control asset.");
+  }
+
+  const legacyUiRoot = app.isPackaged
+    ? path.join(process.resourcesPath, "legacy-ui")
+    : path.resolve(app.getAppPath(), "..");
+  return pathToFileURL(path.join(legacyUiRoot, ...assetPath.split("/"))).toString();
+});
+
+ipcMain.handle("open-overlay-pages-folder", async () => {
+  const overlayPagesDirectory = app.isPackaged
+    ? path.join(path.dirname(process.execPath), "Overlay Pages")
+    : path.resolve(app.getAppPath(), "..");
+  if (!existsSync(overlayPagesDirectory)) {
+    throw new Error(`Overlay pages folder does not exist: ${overlayPagesDirectory}`);
+  }
+
+  const error = await shell.openPath(overlayPagesDirectory);
+  if (error) {
+    throw new Error(`Unable to open overlay pages folder: ${error}`);
+  }
+});
+
 function createWindow(): void {
-  const iconPath = path.join(app.getAppPath(), "assets/icon.ico");
   mainWindow = new BrowserWindow({
-    width: 900,
-    height: 620,
-    minWidth: 720,
-    minHeight: 480,
-    title: "RL to SOS Converter",
-    icon: iconPath,
+    width: 1600,
+    height: 1000,
+    minWidth: 1200,
+    minHeight: 800,
+    title: "Rocket League Broadcast Control",
+    icon: getApplicationIconPath(),
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
@@ -25,18 +97,11 @@ function createWindow(): void {
 
   mainWindow.loadFile(path.join(app.getAppPath(), "src/renderer/index.html"));
 
-  mainWindow.on("minimize" as any, (event: Event) => {
-    event.preventDefault();
-    mainWindow?.hide();
-  });
-
-  bridge = new Bridge();
-  bridge.attachWindow(mainWindow);
-  bridge.start();
+  bridge?.attachWindow(mainWindow);
 }
 
 function createTray(): void {
-  tray = new Tray(path.join(app.getAppPath(), "assets/icon.ico"));
+  tray = new Tray(getApplicationIconPath());
   tray.setToolTip("RL to SOS Converter");
   tray.setContextMenu(
     Menu.buildFromTemplate([
@@ -62,7 +127,21 @@ function createTray(): void {
   });
 }
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
+  try {
+    bridge = new Bridge(app.getPath("userData"));
+    await bridge.start();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    dialog.showErrorBox(
+      "Unable to start broadcast services",
+      `${message}\n\nClose any other app using ports 49122 or 49322, then try again.`
+    );
+    bridge?.stop();
+    app.quit();
+    return;
+  }
+
   Menu.setApplicationMenu(null);
   createTray();
   createWindow();
@@ -83,29 +162,4 @@ app.on("window-all-closed", () => {
   if (process.platform !== "darwin") {
     app.quit();
   }
-});
-
-app.on('ready', () => {
-  const iconPath = path.join(app.getAppPath(), "../images/rli_logo.ico");
-  const win = new BrowserWindow({
-    width: 1920,
-    height: 1080,
-    webPreferences: {
-      nodeIntegration: true
-    },
-    icon: iconPath,
-    title: "Overlay Controller"
-  });
-  const win2 = new BrowserWindow({
-    width: 1920,
-    height: 1080,
-    webPreferences: {
-      nodeIntegration: true
-    },
-    icon: iconPath,
-    title: "Overlay Controller"
-  });
-
-  win.loadFile('..\\controller.html');
-  win2.loadFile('..\\series_setup.html');
 });

@@ -4,6 +4,9 @@
 <head>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
     <script src="JS/jquery.textfill.js"></script>
+    <script src="JS/rl-websocket.js"></script>
+    <script src="JS/tempWS.js"></script>
+    <script src="JS/overlay-settings.js"></script>
     <script>
         var intervalId = window.setInterval(function () {
             var oldDate = new Date();
@@ -184,8 +187,7 @@
         </div>
         <!-- BOTTOM LOGO-->
         <div class="casters-container25">
-            <!--Use ther slideshow in obs-->
-            <!--<img src="Images/ltxacademy.png" alt="image" class="casters-image8" />-->
+            <img id="sponsorLogo" src="Images/rli_logo.png" alt="Sponsor logo" class="casters-image8" />
         </div>
     </div>
     <!-- BOTTOM -->
@@ -200,23 +202,20 @@
                 </div>
             </div>
             <div class="casters-container31">
-                <!--<div class="scroll-left">
-                    <p id="scrollText">dave forehead wasn't so great? Are you kidding me? When was the last time you saw a player with such an ability and movement? dave forehead puts the game in another level, we will be blessed if we ever see a player with his</p>
-                    <p id="scrollText1">dave forehead wasn't so great? Are you kidding me? When was the last time you saw a player with such an ability and movement? dave forehead puts the game in another level, we will be blessed if we ever see a player with his</p>
-                </div>-->
-                <marquee direction="left">
-                    <span id="scrollText" class="scrollText"> test </span>
-                    <span id="scrollText1" class="scrollText"> dave forehead wasn't so great? Are you kidding me? When
-                        was the last time you saw a player with such an ability and movement? dave forehead puts the
-                        game in another level, we will be blessed if we ever see a player with his skill and passion for
-                        the game again. monkeymoon breaks records, firstkiller breaks records. dave forehead breaks the
-                        rules. You can keep your statistics. I prefer the magic. </span>
-                    <span id="scrollText2" class="scrollText"> test </span>
-                    <span id="scrollText3" class="scrollText"> test </span>
-                </marquee>
+                <div class="ticker-track">
+                    <div class="ticker-content" id="tickerContent">
+                        <span id="scrollText" class="scrollText">Welcome to the broadcast</span>
+                        <span id="scrollText1" class="scrollText">Thanks for watching</span>
+                        <span id="scrollText2" class="scrollText">Follow the action live</span>
+                        <span id="scrollText3" class="scrollText">More matches coming up</span>
+                        <span class="scrollText">dave forehead wasn't so great? Are you kidding me? When was the last time you saw a player with such an ability and movement? dave forehead puts the game in another level, we will be blessed if we ever see a player with his skill and passion for the game again. monkeymoon breaks records, firstkiller breaks records. dave forehead breaks the rules. You can keep your statistics. I prefer the magic.</span>
+                    </div>
+                    <div class="ticker-content" id="tickerContentDuplicate" aria-hidden="true"></div>
+                </div>
             </div>
         </div>
     </div>
 </div>
+<script src="JS/ticker.js"></script>
 
 </html>

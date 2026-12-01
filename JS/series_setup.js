@@ -1,8 +1,8 @@
-// series_setup.js – Broadcast Overlay Control Panel
-// Saves selected logos through WebSocket → images saved to Images/teams/
-// Includes series rotation, default logo fallback, and per‑series reset.
+// series_setup.js Ã¢â‚¬â€œ Broadcast Overlay Control Panel
+// Saves selected logos through WebSocket Ã¢â€ â€™ images saved to Images/teams/
+// Includes series rotation, default logo fallback, and perÃ¢â‚¬â€˜series reset.
 
-document.addEventListener('DOMContentLoaded', () => {
+function initializeSeriesSetup() {
 
     // ---- Global storage for saved logo paths (server-side) ----
     window.teamLogoPaths = {};
@@ -97,7 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (file) handleLogoFile(file, imgElement, labelElement, teamId);
         });
 
-        // Re‑open file dialog when the image is clicked
+        // ReÃ¢â‚¬â€˜open file dialog when the image is clicked
         imgElement.addEventListener('click', () => fileInput.click());
     });
 
@@ -151,11 +151,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const savedPath = window.teamLogoPaths[teamId];
         if (savedPath && savedPath !== DEFAULT_LOGO) {
-            img.src = savedPath;
+            if (window.bridgeApi) {
+                window.bridgeApi.getLegacyAssetUrl(savedPath).then((imageUrl) => {
+                    img.src = imageUrl;
+                }).catch((error) => console.error('Unable to load saved team logo:', error));
+            } else {
+                img.src = savedPath;
+            }
             img.style.display = 'block';
             if (label) label.style.display = 'none';
         } else {
-            // No custom logo – show default visually? We'll keep the + label.
+            // No custom logo Ã¢â‚¬â€œ show default visually? We'll keep the + label.
             img.src = '';
             img.style.display = 'none';
             if (label) label.style.display = 'block';
@@ -192,8 +198,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 name: document.getElementById(`other-series-${i}-team-b-input`).value,
                 logoVisible: document.getElementById(`other-series-${i}-team-b-logo-img`).style.display === 'block'
             },
-            scoreA: document.getElementById(`other-series-${i}-score-a-value`).innerText,
-            scoreB: document.getElementById(`other-series-${i}-score-b-value`).innerText,
+            scoreA: document.getElementById(`other-series-${i}-score-a-value`).value,
+            scoreB: document.getElementById(`other-series-${i}-score-b-value`).value,
             format: document.getElementById(`other-series-${i}-format-select`).value,
             visibility: document.getElementById(`other-series-${i}-visibility-input`).value
         };
@@ -206,6 +212,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('current-series-score-a-value').innerText = data.scoreA;
         document.getElementById('current-series-score-b-value').innerText = data.scoreB;
         document.getElementById('current-series-format-select').value = data.format;
+        updateCurrentSeriesFormat();
         const visInput = document.getElementById('current-series-visibility-input');
         visInput.value = data.visibility;
         const dot = document.getElementById('current-series-visibility-dot');
@@ -229,8 +236,8 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById(`other-series-${i}-name-input`).value = data.name;
         document.getElementById(`other-series-${i}-team-a-input`).value = data.teamA.name;
         document.getElementById(`other-series-${i}-team-b-input`).value = data.teamB.name;
-        document.getElementById(`other-series-${i}-score-a-value`).innerText = data.scoreA;
-        document.getElementById(`other-series-${i}-score-b-value`).innerText = data.scoreB;
+        document.getElementById(`other-series-${i}-score-a-value`).value = data.scoreA;
+        document.getElementById(`other-series-${i}-score-b-value`).value = data.scoreB;
         document.getElementById(`other-series-${i}-format-select`).value = data.format;
         const visInput = document.getElementById(`other-series-${i}-visibility-input`);
         visInput.value = data.visibility;
@@ -251,12 +258,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     window.shiftAllSeries = function () {
+        if (seriesRotationTimeout !== undefined) {
+            window.clearTimeout(seriesRotationTimeout);
+            seriesRotationTimeout = undefined;
+        }
+
         const current = gatherCurrentSeriesData();
         const other1 = gatherOtherSeriesData(1);
         const other2 = gatherOtherSeriesData(2);
         const other3 = gatherOtherSeriesData(3);
 
-        // Rotate saved logo paths: Other3→Other2, Other2→Other1, Other1→Current, Current→Other3
+        // Rotate saved logo paths: Other3Ã¢â€ â€™Other2, Other2Ã¢â€ â€™Other1, Other1Ã¢â€ â€™Current, CurrentÃ¢â€ â€™Other3
         const tempPaths = { ...window.teamLogoPaths };
         function rotatePath(fromTeamId, toTeamId) {
             window.teamLogoPaths[toTeamId] = tempPaths[fromTeamId] || DEFAULT_LOGO;
@@ -327,6 +339,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('current-series-score-a-value').innerText = '0';
         document.getElementById('current-series-score-b-value').innerText = '0';
         document.getElementById('current-series-format-select').value = 'Bo7';
+        updateCurrentSeriesFormat();
 
         // Reset visibility to Visible
         const visInput = document.getElementById('current-series-visibility-input');
@@ -342,6 +355,12 @@ document.addEventListener('DOMContentLoaded', () => {
         //Reset Score counters
         window.blueCount = 0;
         window.orangeCount = 0;
+        if (window.isIntegratedControlApp) {
+            const blueCountElement = document.getElementById('blueSeriesCount');
+            const orangeCountElement = document.getElementById('orangeSeriesCount');
+            if (blueCountElement) blueCountElement.innerText = '0';
+            if (orangeCountElement) orangeCountElement.innerText = '0';
+        }
     }
 
     function resetOtherSeries(i) {
@@ -352,8 +371,8 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById(`other-series-${i}-name-input`).value = '';
         document.getElementById(`other-series-${i}-team-a-input`).value = defaultTeamA;
         document.getElementById(`other-series-${i}-team-b-input`).value = defaultTeamB;
-        document.getElementById(`other-series-${i}-score-a-value`).innerText = '0';
-        document.getElementById(`other-series-${i}-score-b-value`).innerText = '0';
+        document.getElementById(`other-series-${i}-score-a-value`).value = '0';
+        document.getElementById(`other-series-${i}-score-b-value`).value = '0';
         document.getElementById(`other-series-${i}-format-select`).value = 'Bo7';
 
         // Reset visibility to Hidden
@@ -388,13 +407,16 @@ document.addEventListener('DOMContentLoaded', () => {
         const select = document.getElementById('current-series-format-select');
         if (select) {
             window.currentSeriesFormat = select.value;
+            if (window.isIntegratedControlApp && window.setSeriesFormatFromSetup) {
+                window.setSeriesFormatFromSetup(select.value);
+            }
         }
     }
 
     // Initialise the global immediately
     updateCurrentSeriesFormat();
 
-    // Keep it up‑to‑date whenever the dropdown changes
+    // Keep it upÃ¢â‚¬â€˜toÃ¢â‚¬â€˜date whenever the dropdown changes
     const formatSelect = document.getElementById('current-series-format-select');
     if (formatSelect) {
         formatSelect.addEventListener('change', updateCurrentSeriesFormat);
@@ -446,8 +468,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     name: document.getElementById(`other-series-${i}-team-b-input`)?.value || '',
                     logo: getLogoForTeam(`other${i}B`, `other-series-${i}-team-b-logo-img`),
                 },
-                scoreA: document.getElementById(`other-series-${i}-score-a-value`)?.innerText || '0',
-                scoreB: document.getElementById(`other-series-${i}-score-b-value`)?.innerText || '0',
+                scoreA: document.getElementById(`other-series-${i}-score-a-value`)?.value || '0',
+                scoreB: document.getElementById(`other-series-${i}-score-b-value`)?.value || '0',
                 format: document.getElementById(`other-series-${i}-format-select`)?.value || 'Bo7',
                 visibility: document.getElementById(`other-series-${i}-visibility-input`)?.value || 'Hidden',
             };
@@ -460,9 +482,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
         return data;
     };
+}
 
-    console.log('Control panel ready. Logos saved via WebSocket. Shift & reset series available.');
-});
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeSeriesSetup, { once: true });
+} else {
+    initializeSeriesSetup();
+}
 
 // ---------- Helper & WebSocket initialisation ----------
 function wait(ms) {
@@ -470,8 +496,7 @@ function wait(ms) {
 }
 
 wait(10000).then(() => {
-    WsSubscribers2.init(49322, true);
-    WsSubscribers.init(49122, true);
+    WsSubscribers.init(49122, false);
 });
 
 // Listen for saved logo paths from the server
@@ -491,7 +516,14 @@ WsSubscribers2.subscribe("logo", "saved", (data) => {
         };
         const imgEl = document.getElementById(imgMap[data.teamId]);
         if (imgEl) {
-            imgEl.src = data.savedPath;
+            const imageUrlPromise = window.bridgeApi
+                ? window.bridgeApi.getLegacyAssetUrl(data.savedPath)
+                : Promise.resolve(data.savedPath);
+            imageUrlPromise.then((imageUrl) => {
+                imgEl.src = imageUrl;
+            }).catch((error) => {
+                console.error('Unable to load saved team logo:', error);
+            });
             imgEl.style.display = 'block';
             const labelMap = {
                 'currentA': 'current-team-a-logo-input',
@@ -506,8 +538,7 @@ WsSubscribers2.subscribe("logo", "saved", (data) => {
             const label = document.querySelector(`label[for="${labelMap[data.teamId]}"]`);
             if (label) label.style.display = 'none';
         }
-        console.log(`Logo ${data.teamId} saved: ${data.savedPath}`);
-    }
+}
 });
 
 // Respond to overlay data requests
@@ -516,6 +547,12 @@ WsSubscribers2.subscribe("Data", "request", (d) => {
 });
 
 WsSubscribers.subscribe("game", "match_ended", (e) => {
+    if (window.isIntegratedControlApp) {
+        document.getElementById("current-series-score-a-value").innerText = window.blueCount;
+        document.getElementById("current-series-score-b-value").innerText = window.orangeCount;
+        return;
+    }
+
     if (e['winner_team_num'] == 0) {
         if (window.blueCount == 0) {
             document.getElementById("current-series-score-a-value").innerText = 1;
@@ -556,6 +593,7 @@ WsSubscribers.subscribe("game", "match_ended", (e) => {
 WsSubscribers2.subscribe("series", "BluePlus", (e) => {
     window.blueCount += 1;
     document.getElementById("current-series-score-a-value").innerText = window.blueCount;
+    document.getElementById("blueSeriesCount")?.replaceChildren(String(window.blueCount));
     if (checkIfSeriesEnded()) {
         window.shiftAllSeries();
     }
@@ -564,11 +602,13 @@ WsSubscribers2.subscribe("series", "BluePlus", (e) => {
 WsSubscribers2.subscribe("series", "BlueMinus", (e) => {
     window.blueCount -= 1;
     document.getElementById("current-series-score-a-value").innerText = window.blueCount;
+    document.getElementById("blueSeriesCount")?.replaceChildren(String(window.blueCount));
 });
 
 WsSubscribers2.subscribe("series", "OrangePlus", (e) => {
     window.orangeCount += 1;
     document.getElementById("current-series-score-b-value").innerText = window.orangeCount;
+    document.getElementById("orangeSeriesCount")?.replaceChildren(String(window.orangeCount));
     if (checkIfSeriesEnded()) {
         window.shiftAllSeries();
     }
@@ -577,6 +617,7 @@ WsSubscribers2.subscribe("series", "OrangePlus", (e) => {
 WsSubscribers2.subscribe("series", "OrangeMinus", (e) => {
     window.orangeCount -= 1;
     document.getElementById("current-series-score-b-value").innerText = window.orangeCount;
+    document.getElementById("orangeSeriesCount")?.replaceChildren(String(window.orangeCount));
 });
 
 WsSubscribers2.subscribe("series", "none", (e) => {
@@ -584,6 +625,8 @@ WsSubscribers2.subscribe("series", "none", (e) => {
     window.blueCount = 0;
     document.getElementById("current-series-score-a-value").innerText = window.blueCount;
     document.getElementById("current-series-score-b-value").innerText = window.orangeCount;
+    document.getElementById("blueSeriesCount")?.replaceChildren(String(window.blueCount));
+    document.getElementById("orangeSeriesCount")?.replaceChildren(String(window.orangeCount));
 });
 
 WsSubscribers2.subscribe("series", "bo3", (e) => {
@@ -591,6 +634,8 @@ WsSubscribers2.subscribe("series", "bo3", (e) => {
     window.blueCount = 0;
     document.getElementById("current-series-score-a-value").innerText = window.blueCount;
     document.getElementById("current-series-score-b-value").innerText = window.orangeCount;
+    document.getElementById("blueSeriesCount")?.replaceChildren(String(window.blueCount));
+    document.getElementById("orangeSeriesCount")?.replaceChildren(String(window.orangeCount));
 });
 
 WsSubscribers2.subscribe("series", "bo5", (e) => {
@@ -598,6 +643,8 @@ WsSubscribers2.subscribe("series", "bo5", (e) => {
     window.blueCount = 0;
     document.getElementById("current-series-score-a-value").innerText = window.blueCount;
     document.getElementById("current-series-score-b-value").innerText = window.orangeCount;
+    document.getElementById("blueSeriesCount")?.replaceChildren(String(window.blueCount));
+    document.getElementById("orangeSeriesCount")?.replaceChildren(String(window.orangeCount));
 });
 
 WsSubscribers2.subscribe("series", "bo7", (e) => {
@@ -605,6 +652,8 @@ WsSubscribers2.subscribe("series", "bo7", (e) => {
     window.blueCount = 0;
     document.getElementById("current-series-score-a-value").innerText = window.blueCount;
     document.getElementById("current-series-score-b-value").innerText = window.orangeCount;
+    document.getElementById("blueSeriesCount")?.replaceChildren(String(window.blueCount));
+    document.getElementById("orangeSeriesCount")?.replaceChildren(String(window.orangeCount));
 });
 
 WsSubscribers2.subscribe("series", "bo9", (e) => {
@@ -612,70 +661,47 @@ WsSubscribers2.subscribe("series", "bo9", (e) => {
     window.blueCount = 0;
     document.getElementById("current-series-score-a-value").innerText = window.blueCount;
     document.getElementById("current-series-score-b-value").innerText = window.orangeCount;
+    document.getElementById("blueSeriesCount")?.replaceChildren(String(window.blueCount));
+    document.getElementById("orangeSeriesCount")?.replaceChildren(String(window.orangeCount));
 });
+
+let seriesRotationTimeout;
+
+window.scheduleSeriesRotation = function () {
+    if (seriesRotationTimeout !== undefined) {
+        return;
+    }
+
+    const rotationDelay = window.broadcastSettings?.seriesRotationMs;
+    const delay = Number.isInteger(rotationDelay) && rotationDelay >= 0 && rotationDelay <= 60000
+        ? rotationDelay
+        : 11900;
+
+    seriesRotationTimeout = window.setTimeout(() => {
+        seriesRotationTimeout = undefined;
+        window.shiftAllSeries();
+    }, delay);
+};
 
 WsSubscribers.subscribe("game", "podium_start", (e) => {
     if (checkIfSeriesEnded()) {
-        wait(11900).then(() => {
-            window.shiftAllSeries();
-        });
+        window.scheduleSeriesRotation();
     }
 });
 
 function checkIfSeriesEnded() {
     switch (window.currentSeriesFormat) {
         case 'Show Match':
-            if (window.blueCount == 1 || window.orangeCount == 1) {
-                window.blueCount = 0;
-                window.orangeCount = 0;
-                return true;
-            }
-            else {
-                return false;
-            }
-            break;
+            return window.blueCount >= 1 || window.orangeCount >= 1;
         case 'Bo3':
-            if (window.blueCount == 2 || window.orangeCount == 2) {
-                window.blueCount = 0;
-                window.orangeCount = 0;
-                return true;
-            }
-            else {
-                return false;
-            }
-            break;
+            return window.blueCount >= 2 || window.orangeCount >= 2;
         case 'Bo5':
-            if (window.blueCount == 3 || window.orangeCount == 3) {
-                window.blueCount = 0;
-                window.orangeCount = 0;
-                return true;
-            }
-            else {
-                return false;
-            }
-            break;
+            return window.blueCount >= 3 || window.orangeCount >= 3;
         case 'Bo7':
-            if (window.blueCount == 4 || window.orangeCount == 4) {
-                window.blueCount = 0;
-                window.orangeCount = 0;
-                return true;
-            }
-            else {
-                return false;
-            }
-            break;
+            return window.blueCount >= 4 || window.orangeCount >= 4;
         case 'Bo9':
-            if (window.blueCount == 5 || window.orangeCount == 5) {
-                window.blueCount = 0;
-                window.orangeCount = 0;
-                return true;
-            }
-            else {
-                return false;
-            }
-            break;
+            return window.blueCount >= 5 || window.orangeCount >= 5;
         default:
-            console.log(`No case found for: ${window.currentSeriesFormat}, returning false as fallback`);
             return false;
     }
 }

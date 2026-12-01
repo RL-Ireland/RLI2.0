@@ -13,7 +13,7 @@ var bestOF = 9;
 
 var blueName = document.getElementById('blueTeamName');
 var blueScore = document.getElementById('blueScore');
-var blueImg = document.getElementById('blueImg');;
+var blueImg = document.getElementById('blueImg');
 var blue1 = document.getElementById('blueG1');
 var blue2 = document.getElementById('blueG2');
 var blue3 = document.getElementById('blueG3');
@@ -22,7 +22,7 @@ var blue5 = document.getElementById('blueG5');
 
 var orangeName = document.getElementById('orangeTeamName');
 var orangeScore = document.getElementById('orangeScore');
-var orangeImg = document.getElementById('orangeImg');;
+var orangeImg = document.getElementById('orangeImg');
 var Orange1 = document.getElementById('orangeG1');
 var Orange2 = document.getElementById('orangeG2');
 var Orange3 = document.getElementById('orangeG3');
@@ -36,8 +36,7 @@ circle.style.strokeDasharray = `${circumference} ${circumference}`;
 circle.style.strokeDashoffset = circumference;
 
 $(() => {
-    WsSubscribers.init(49122, true);
-    WsSubscribers2.init(49322, true);
+    WsSubscribers.init(49122, false);
     WsSubscribers.subscribe("game", "update_state", (d) => {
 
         var blueTeamName = d['game']['teams'][0]['name'];
@@ -91,7 +90,6 @@ $(() => {
         let inactiveOrange = "linear-gradient(to left, #ae5600, #f77400)";
         let demoedBlue = "linear-gradient(to left, #bbbbbb, #525252)";
         let demoedOrange = "linear-gradient(to left, #525252, #bbbbbb)";
-        //I don't remember adding these next 2 icl
         let testActiveBlue = "linear-gradient(to left, #bbbbbb, #525252)";
         let testActiveOrange = "linear-gradient(to left, #ae5600, #f77400)";
 
@@ -271,36 +269,36 @@ $(() => {
     WsSubscribers.subscribe("game", "match_ended", (e) => {
         if (e['winner_team_num'] == 0) {
             if (blueCount == 0) {
-                blue1.style.color = "#2ed8ff";
+                blue1.style.color = window.getOverlayMarkerColor("blue", true);
                 blueCount = 1;
             } else if (blueCount == 1) {
-                blue2.style.color = "#2ed8ff";
+                blue2.style.color = window.getOverlayMarkerColor("blue", true);
                 blueCount = 2;
             } else if (blueCount == 2) {
-                blue3.style.color = "#2ed8ff";
+                blue3.style.color = window.getOverlayMarkerColor("blue", true);
                 blueCount = 3;
             } else if (blueCount == 3) {
-                blue4.style.color = "#2ed8ff";
+                blue4.style.color = window.getOverlayMarkerColor("blue", true);
                 blueCount = 4;
             } else if (blueCount == 4) {
-                blue5.style.color = "#2ed8ff";
+                blue5.style.color = window.getOverlayMarkerColor("blue", true);
                 blueCount = 5;
             }
         } else {
             if (orangeCount == 0) {
-                Orange1.style.color = "#ffcd2e";
+                Orange1.style.color = window.getOverlayMarkerColor("orange", true);
                 orangeCount = 1;
             } else if (orangeCount == 1) {
-                Orange2.style.color = "#ffcd2e";
+                Orange2.style.color = window.getOverlayMarkerColor("orange", true);
                 orangeCount = 2;
             } else if (orangeCount == 2) {
-                Orange3.style.color = "#ffcd2e";
+                Orange3.style.color = window.getOverlayMarkerColor("orange", true);
                 orangeCount = 3;
             } else if (orangeCount == 3) {
-                Orange4.style.color = "#ffcd2e";
+                Orange4.style.color = window.getOverlayMarkerColor("orange", true);
                 orangeCount = 4;
             } else if (orangeCount == 4) {
-                Orange5.style.color = "#ffcd2e";
+                Orange5.style.color = window.getOverlayMarkerColor("orange", true);
                 orangeCount = 5;
             }
         }
@@ -316,7 +314,6 @@ $(() => {
     });
 
     WsSubscribers2.subscribe("series", "none", (e) => {
-        console.log("here!!!!! " + e);
         var i = "Show Match";
         bestOF = 1;
         resetSeries(i);
@@ -348,19 +345,19 @@ $(() => {
 
     WsSubscribers2.subscribe("series", "BluePlus", (e) => {
         if (blueCount == 0) {
-            blue1.style.color = "#2ed8ff";
+            blue1.style.color = window.getOverlayMarkerColor("blue", true);
             blueCount = 1;
         } else if (blueCount == 1) {
-            blue2.style.color = "#2ed8ff";
+            blue2.style.color = window.getOverlayMarkerColor("blue", true);
             blueCount = 2;
         } else if (blueCount == 2) {
-            blue3.style.color = "#2ed8ff";
+            blue3.style.color = window.getOverlayMarkerColor("blue", true);
             blueCount = 3;
         } else if (blueCount == 3) {
-            blue4.style.color = "#2ed8ff";
+            blue4.style.color = window.getOverlayMarkerColor("blue", true);
             blueCount = 4;
         } else if (blueCount == 4) {
-            blue5.style.color = "#2ed8ff";
+            blue5.style.color = window.getOverlayMarkerColor("blue", true);
             blueCount = 5;
         }
         gameNumber += 1;
@@ -368,19 +365,19 @@ $(() => {
     });
     WsSubscribers2.subscribe("series", "BlueMinus", (e) => {
         if (blueCount == 5) {
-            blue5.style.color = "#000";
+            blue5.style.color = window.getOverlayMarkerColor("blue", false);
             blueCount = 4;
         } else if (blueCount == 4) {
-            blue4.style.color = "#000";
+            blue4.style.color = window.getOverlayMarkerColor("blue", false);
             blueCount = 3;
         } else if (blueCount == 3) {
-            blue3.style.color = "#000";
+            blue3.style.color = window.getOverlayMarkerColor("blue", false);
             blueCount = 2;
         } else if (blueCount == 2) {
-            blue2.style.color = "#000";
+            blue2.style.color = window.getOverlayMarkerColor("blue", false);
             blueCount = 1;
         } else if (blueCount == 1) {
-            blue1.style.color = "#000";
+            blue1.style.color = window.getOverlayMarkerColor("blue", false);
             blueCount = 0;
         }
         gameNumber -= 1;
@@ -388,19 +385,19 @@ $(() => {
     });
     WsSubscribers2.subscribe("series", "OrangePlus", (e) => {
         if (orangeCount == 0) {
-            Orange1.style.color = "#ffcd2e";
+            Orange1.style.color = window.getOverlayMarkerColor("orange", true);
             orangeCount = 1;
         } else if (orangeCount == 1) {
-            Orange2.style.color = "#ffcd2e";
+            Orange2.style.color = window.getOverlayMarkerColor("orange", true);
             orangeCount = 2;
         } else if (orangeCount == 2) {
-            Orange3.style.color = "#ffcd2e";
+            Orange3.style.color = window.getOverlayMarkerColor("orange", true);
             orangeCount = 3;
         } else if (orangeCount == 3) {
-            Orange4.style.color = "#ffcd2e";
+            Orange4.style.color = window.getOverlayMarkerColor("orange", true);
             orangeCount = 4;
         } else if (orangeCount == 4) {
-            Orange5.style.color = "#ffcd2e";
+            Orange5.style.color = window.getOverlayMarkerColor("orange", true);
             orangeCount = 5;
         }
         gameNumber += 1;
@@ -408,19 +405,19 @@ $(() => {
     });
     WsSubscribers2.subscribe("series", "OrangeMinus", (e) => {
         if (orangeCount == 5) {
-            Orange5.style.color = "#000";
+            Orange5.style.color = window.getOverlayMarkerColor("blue", false);
             orangeCount = 4;
         } else if (orangeCount == 4) {
-            Orange4.style.color = "#000";
+            Orange4.style.color = window.getOverlayMarkerColor("blue", false);
             orangeCount = 3;
         } else if (orangeCount == 3) {
-            Orange3.style.color = "#000";
+            Orange3.style.color = window.getOverlayMarkerColor("blue", false);
             orangeCount = 2;
         } else if (orangeCount == 2) {
-            Orange2.style.color = "#000";
+            Orange2.style.color = window.getOverlayMarkerColor("blue", false);
             orangeCount = 1;
         } else if (orangeCount == 1) {
-            Orange1.style.color = "#000";
+            Orange1.style.color = window.getOverlayMarkerColor("blue", false);
             orangeCount = 0;
         }
         gameNumber -= 1;
@@ -505,8 +502,8 @@ function resetSeries(seriesType) {
                 }
                 break;
         }
-        currentBlueGame.style.color = "#000";
-        currentOrangeGame.style.color = "#000";
+        currentBlueGame.style.color = window.getOverlayMarkerColor("blue", false);
+        currentOrangeGame.style.color = window.getOverlayMarkerColor("blue", false);
         i++;
     }
     gameNumber = 1;
