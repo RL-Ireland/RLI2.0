@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+    <script src="JS/jquery.textfill.js"></script>
+    <script src="JS/rl-websocket.js"></script>
+    <script src="JS/tempWS.js"></script>
+    <script src="JS/overlay-settings.js"></script>
+    <script>
+        var intervalId = window.setInterval(function () {
+            var oldDate = new Date();
+            var temp;
+            if (oldDate.getMinutes() < 10) {
+                var newDate = oldDate.getHours() + ":0" + oldDate.getMinutes();
+            } else {
+                var newDate = oldDate.getHours() + ":" + oldDate.getMinutes();
+            }
+            time.innerHTML = newDate;
+        }, 500);
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Quantico:ital,wght@1,700&display=swap');
+    </style>
+</head>
+<link href="CSS/casters.css" rel="stylesheet" />
+<div class="casters-container">
+    <!-- LEFT HAND SIDE -->
+    <div class="casters-container01">
+        <div class="casters-container02">
+
+            <!-- CURRENT SERIES -->
+
+            <div class="casters-container19" id="currentSeries" style="visibility:hidden">
+                <div class="casters-container20">
+                    <span class="casters-text10">CURRENT SERIES</span>
+                </div>
+                <div class="casters-container21">
+                    <div class="casters-container22">
+                        <div class="casters-container35">
+                            <img src="https://i.imgur.com/KEa7ayH.png" alt="image" class="casters-image6"
+                                id="currentBlue" />
+                        </div>
+                        <div class="casters-container36">
+                            <span class="casters-text19" id="currentBlueName">TEAM NAME</span>
+                        </div>
+                    </div>
+                    <div class="casters-container23">
+                        <div class="casters-container32">
+                            <span class="casters-text16" id="currentBo">Bo5</span>
+                        </div>
+                        <div class="casters-container33">
+                            <span class="casters-text17">VS</span>
+                        </div>
+                    </div>
+                    <div class="casters-container24">
+                        <div class="casters-container35">
+                            <img src="https://i.imgur.com/KEa7ayH.png" alt="image" class="casters-image7"
+                                id="currentOrange" />
+                        </div>
+                        <div class="casters-container36">
+                            <span class="casters-text19" id="currentOrangeName">TEAM NAME</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SERIES 1 -->
+
+            <div class="casters-container14" id="nextSeries1" style="visibility:hidden">
+                <div class="casters-container04">
+                    <span class="casters-text" id="firstSeries">OTHER SERIES</span>
+                </div>
+                <div class="casters-container15">
+                    <div class="casters-container16">
+                        <div class="casters-container35">
+                            <img src="https://i.imgur.com/KEa7ayH.png" alt="image" class="casters-image4"
+                                id="nextBlue" />
+                        </div>
+                        <div class="casters-container36">
+                            <span class="casters-text19" id="nextBlueName">TEAM NAME</span>
+                        </div>
+                    </div>
+                    <div class="casters-container17">
+                        <div class="casters-container32">
+                            <span class="casters-text16" id="firstBo">Bo5</span>
+                        </div>
+                        <div class="casters-container33">
+                            <span class="casters-text17">VS</span>
+                        </div>
+                        <div class="casters-container34" id="firstScoreArea" style="visibility:hidden;">
+                            <span class="casters-text18" id="firstScore">0-0</span>
+                        </div>
+                    </div>
+                    <div class="casters-container18">
+                        <div class="casters-container35">
+                            <img src="https://i.imgur.com/KEa7ayH.png" alt="image" class="casters-image5"
+                                id="nextOrange" />
+                        </div>
+                        <div class="casters-container36">
+                            <span class="casters-text19" id="nextOrangeName">TEAM NAME</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SERIES 2 -->
+
+            <div class="casters-container09" id="nextSeries2" style="visibility:hidden">
+                <div class="casters-container04">
+                    <span class="casters-text" id="secondSeries">OTHER SERIES</span>
+                </div>
+                <div class="casters-container10">
+                    <div class="casters-container11">
+                        <div class="casters-container35">
+                            <img src="https://i.imgur.com/KEa7ayH.png" alt="image" class="casters-image2"
+                                id="nextBlue2" />
+                        </div>
+                        <div class="casters-container36">
+                            <span class="casters-text19" id="nextBlueName2">TEAM NAME</span>
+                        </div>
+                    </div>
+                    <div class="casters-container12">
+                        <div class="casters-container32">
+                            <span class="casters-text16" id="secondBo">Bo5</span>
+                        </div>
+                        <div class="casters-container33">
+                            <span class="casters-text17">VS</span>
+                        </div>
+                        <div class="casters-container34" id="secondScoreArea" style="visibility:hidden;">
+                            <span class="casters-text18" id="secondScore">0-0</span>
+                        </div>
+                    </div>
+                    <div class="casters-container13">
+                        <div class="casters-container35">
+                            <img src="https://i.imgur.com/KEa7ayH.png" alt="image" class="casters-image3"
+                                id="nextOrange2" />
+                        </div>
+                        <div class="casters-container36">
+                            <span class="casters-text19" id="nextOrangeName2">TEAM NAME</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SERIES 3 -->
+
+            <div class="casters-container03" id="nextSeries3" style="visibility:hidden">
+                <div class="casters-container04">
+                    <span class="casters-text" id="thirdSeries">OTHER SERIES</span>
+                </div>
+                <div class="casters-container05">
+                    <div class="casters-container06">
+                        <div class="casters-container35">
+                            <img src="https://i.imgur.com/KEa7ayH.png" alt="image" class="casters-image"
+                                id="nextBlue3" />
+                        </div>
+                        <div class="casters-container36">
+                            <span class="casters-text19" id="nextBlueName3">TEAM NAME</span>
+                        </div>
+                    </div>
+                    <div class="casters-container07">
+                        <div class="casters-container32">
+                            <span class="casters-text16" id="thirdBo">Bo5</span>
+                        </div>
+                        <div class="casters-container33">
+                            <span class="casters-text17">VS</span>
+                        </div>
+                        <div class="casters-container34" id="thirdScoreArea" style="visibility:hidden;">
+                            <span class="casters-text18" id="thirdScore">0-0</span>
+                        </div>
+                    </div>
+                    <div class="casters-container08">
+                        <div class="casters-container35">
+                            <img src="https://i.imgur.com/KEa7ayH.png" alt="image" class="casters-image1"
+                                id="nextOrange3" />
+                        </div>
+                        <div class="casters-container36">
+                            <span class="casters-text19" id="nextOrangeName3">TEAM NAME</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- END OF SERIES -->
+
+        </div>
+        <!-- BOTTOM LOGO-->
+        <div class="casters-container25">
+            <img id="sponsorLogo" src="Images/rli_logo.png" alt="Sponsor logo" class="casters-image8" />
+        </div>
+    </div>
+    <!-- BOTTOM -->
+    <div class="casters-container26">
+        <div class="casters-container27">
+            <div class="casters-container28">
+                <div class="casters-container29">
+                    <span class="casters-text14" id="headlineText">BE RIGHT BACK!</span>
+                </div>
+                <div class="casters-container30">
+                    <span class="casters-text15" id="time">09:00</span>
+                </div>
+            </div>
+            <div class="casters-container31">
+                <div class="ticker-track">
+                    <div class="ticker-content" id="tickerContent">
+                        <span id="scrollText" class="scrollText">Welcome to the broadcast</span>
+                        <span id="scrollText1" class="scrollText">Thanks for watching</span>
+                        <span id="scrollText2" class="scrollText">Follow the action live</span>
+                        <span id="scrollText3" class="scrollText">More matches coming up</span>
+                        <span class="scrollText">dave forehead wasn't so great? Are you kidding me? When was the last time you saw a player with such an ability and movement? dave forehead puts the game in another level, we will be blessed if we ever see a player with his skill and passion for the game again. monkeymoon breaks records, firstkiller breaks records. dave forehead breaks the rules. You can keep your statistics. I prefer the magic.</span>
+                    </div>
+                    <div class="ticker-content" id="tickerContentDuplicate" aria-hidden="true"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="JS/ticker.js"></script>
+
+</html>

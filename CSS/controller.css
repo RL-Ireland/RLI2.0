@@ -1,3 +1,32 @@
+html body .rlis-overlay-blue-scoreboard-area {
+  background: linear-gradient(84deg, var(--overlay-blue-base, #003576), var(--overlay-blue-highlight, #007ad8) 95%, #000000c2 5%);
+}
+
+html body .rlis-overlay-blue-score-area {
+  background-color: var(--overlay-blue-base, #003576);
+}
+
+html body .rlis-overlay-orange-scoreboard-area {
+  background: linear-gradient(277deg, var(--overlay-orange-base, #ae5600), var(--overlay-orange-highlight, #f77400) 95%, #000000c2 5%);
+}
+
+html body .rlis-overlay-orange-score-area {
+  background-color: var(--overlay-orange-base, #ae5600);
+}
+
+html body .rlis-overlay-blue-g1,
+html body .rlis-overlay-blue-g2,
+html body .rlis-overlay-blue-g3,
+html body .rlis-overlay-blue-g4,
+html body .rlis-overlay-blue-g5,
+html body .rlis-overlay-orange-g1,
+html body .rlis-overlay-orange-g2,
+html body .rlis-overlay-orange-g3,
+html body .rlis-overlay-orange-g4,
+html body .rlis-overlay-orange-g5 {
+  color: var(--overlay-inactive-marker, #000000);
+}
+
 .controller-container {
   width: 100%;
   display: flex;

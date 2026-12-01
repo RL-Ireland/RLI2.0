@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' file: data: blob:; script-src 'self' file: 'unsafe-inline' https://ajax.googleapis.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' file: data: blob: https: http:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' ws: wss: http:" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rocket League Broadcast Control</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="app-header">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">RL</div>
+          <div>
+            <h1>Broadcast Control</h1>
+            <p>Match operations and broadcast lineup</p>
+          </div>
+        </div>
+        <nav class="app-navigation" role="tablist" aria-label="Application sections">
+          <button type="button" class="view-tab active" id="control-room-tab" role="tab" aria-selected="true" aria-controls="control-room-view">Control room</button>
+          <button type="button" class="view-tab" id="settings-tab" role="tab" aria-selected="false" aria-controls="settings-view">Settings</button>
+        </nav>
+        <div class="header-meta">
+          <button type="button" class="button" id="open-overlay-pages-folder">Open overlay pages</button>
+          <span class="live-indicator"><i></i> CONTROL ROOM</span>
+          <span id="headerGameLabel">GAME 1 · BO9</span>
+        </div>
+      </header>
+
+      <section class="workspace app-view" id="control-room-view" role="tabpanel" aria-labelledby="control-room-tab" aria-label="Broadcast control room">
+        <section class="match-column controller-container">
+          <section class="card match-card">
+            <header class="card-heading">
+              <div>
+                <span class="eyebrow">LIVE MATCH</span>
+                <h2>Match Controller</h2>
+              </div>
+              <span class="game-pill" id="gameText">GAME 1</span>
+            </header>
+
+            <div class="match-scoreboard">
+              <div class="rlis-overlay-tourney-area">
+                <div class="rlis-overlay-tourney-top">
+                  <div class="rlis-overlay-tourney-info-area">
+                    <span class="rlis-overlay-tourney-text">RLI TOURNAMENT</span>
+                  </div>
+                </div>
+              </div>
+              <div class="match-score-row">
+                <div class="team-score team-blue">
+                  <img id="blueImg" alt="" />
+                  <div class="team-score-info" id="blueTeamNameArea">
+                    <strong id="blueTeamName">Blue Team</strong>
+                    <div class="game-markers">
+                      <span id="blueG1">1</span><span id="blueG2">2</span><span id="blueG3">3</span>
+                      <span id="blueG4">4</span><span id="blueG5">5</span>
+                    </div>
+                  </div>
+                  <strong class="match-score" id="blueScore">0</strong>
+                </div>
+                <div class="clock">
+                  <span class="eyebrow">TIME</span>
+                  <strong id="timer">5:00</strong>
+                </div>
+                <div class="team-score team-orange">
+                  <strong class="match-score" id="orangeScore">0</strong>
+                  <div class="team-score-info" id="orangeTeamNameArea">
+                    <strong id="orangeTeamName">Orange Team</strong>
+                    <div class="game-markers">
+                      <span id="orangeG1">1</span><span id="orangeG2">2</span><span id="orangeG3">3</span>
+                      <span id="orangeG4">4</span><span id="orangeG5">5</span>
+                    </div>
+                  </div>
+                  <img id="orangeImg" alt="" />
+                </div>
+              </div>
+              <div class="match-context">
+                <div class="rlis-overlay-overlay-top">
+                  <div class="rlis-overlay-scoreboard">
+                    <div class="rlis-overlay-scoreboard-bottom">
+                      <div class="rlis-overlay-info-area">
+                        <div class="rlis-overlay-info-area-middle"><span class="rlis-overlay-stage-text">GROUP STAGE</span></div>
+                        <div class="rlis-overlay-info-area-right"><span class="rlis-overlay-info-right-text">BO9</span></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="match-control-grid">
+              <section class="control-group name-mode">
+                <h3>Team names</h3>
+                <label class="radio-option"><input type="radio" checked id="autoNames" name="teamOptions" /> Rocket League</label>
+                <label class="radio-option"><input type="radio" id="sheetNames" name="teamOptions" /> Custom series</label>
+                <div class="button-row compact-actions">
+                  <button type="button" class="button" id="update" style="visibility:hidden">Update now</button>
+                  <button type="button" class="button" id="startAuto" style="visibility:hidden">Start auto</button>
+                  <button type="button" class="button" id="stopAuto" style="visibility:hidden">Stop</button>
+                </div>
+                <small id="googleAuthText" style="visibility:hidden">Awaiting data</small>
+              </section>
+
+              <section class="control-group tournament-controls">
+                <h3>Tournament details</h3>
+                <div class="inline-field controller-general-info">
+                  <div class="controller-tourney-abbrv-area">
+                    <label for="tourneyAbbrv">Tournament</label>
+                    <div class="button-row">
+                      <input id="tourneyAbbrv" type="text" placeholder="Tournament name" />
+                      <button type="button" class="controller-button button">Set</button>
+                    </div>
+                  </div>
+                  <div class="controller-tourney-stage-area">
+                    <label for="tourneyStage">Stage</label>
+                    <div class="button-row">
+                      <input id="tourneyStage" type="text" placeholder="Group stage" />
+                      <button type="button" class="controller-button01 button">Set</button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <section class="control-group series-controls controller-general-info">
+                <h3>Series format</h3>
+                <div class="controller-no-series-area format-buttons">
+                  <button type="button" class="button">Show match</button>
+                  <button type="button" class="button01">Bo3</button>
+                  <button type="button" class="button02">Bo5</button>
+                  <button type="button" class="button03">Bo7</button>
+                  <button type="button" class="button04">Bo9</button>
+                </div>
+              </section>
+
+              <section class="control-group score-controls">
+                <h3>Series score</h3>
+                <div class="score-control-row blue-score-control">
+                  <span>Blue</span><button type="button" id="blueMinus" aria-label="Subtract blue game">−</button>
+                  <b id="blueSeriesCount">0</b><button type="button" id="bluePlus" aria-label="Add blue game">+</button>
+                </div>
+                <div class="score-control-row orange-score-control">
+                  <span>Orange</span><button type="button" id="orangeMinus" aria-label="Subtract orange game">−</button>
+                  <b id="orangeSeriesCount">0</b><button type="button" id="orangePlus" aria-label="Add orange game">+</button>
+                </div>
+              </section>
+
+              <section class="control-group obs-controls">
+                <h3>OBS connection</h3>
+                <div class="obs-fields">
+                  <input id="IP" type="text" placeholder="IP address" aria-label="OBS IP address" />
+                  <input id="port" type="text" placeholder="Port" aria-label="OBS port" />
+                  <input id="password" type="password" placeholder="Password" aria-label="OBS password" />
+                </div>
+                <div class="button-row">
+                  <button type="button" class="button primary-button" id="connect">Connect</button>
+                  <button type="button" class="button" id="disconnect">Disconnect</button>
+                  <span id="authText" class="inline-status">Awaiting connection</span>
+                </div>
+              </section>
+            </div>
+          </section>
+        </section>
+
+        <section class="series-column">
+          <section class="card current-series-section">
+            <header class="card-heading">
+              <div>
+                <span class="eyebrow">ON AIR</span>
+                <h2>Current Series</h2>
+              </div>
+              <div class="header-actions">
+                <span id="current-series-badge">LIVE</span>
+                <button type="button" id="reset-current-series-btn" class="icon-button reset-series-btn" title="Reset current series">Reset</button>
+              </div>
+            </header>
+            <div class="current-series-fields">
+              <label class="field-label" for="current-series-name-input">Series name</label>
+              <input id="current-series-name-input" class="series-name-textfield" type="text" value="Group Stage" maxlength="30" />
+              <div class="current-matchup-row">
+                <div class="team-editor" id="current-team-a-block">
+                  <div class="team-logo-area" id="current-team-a-logo-area">
+                    <img id="current-team-a-logo-img" class="team-logo-img" alt="Team A logo" style="display:none" />
+                    <label for="current-team-a-logo-input" class="team-logo-label" id="current-team-a-logo-label">+</label>
+                    <input type="file" id="current-team-a-logo-input" class="team-logo-file-input" accept="image/*" />
+                  </div>
+                  <input id="current-series-team-a-input" class="team-name-textfield" type="text" value="TBD" maxlength="25" aria-label="Current series team A" />
+                </div>
+                <span class="versus">VS</span>
+                <div class="team-editor" id="current-team-b-block">
+                  <div class="team-logo-area" id="current-team-b-logo-area">
+                    <img id="current-team-b-logo-img" class="team-logo-img" alt="Team B logo" style="display:none" />
+                    <label for="current-team-b-logo-input" class="team-logo-label" id="current-team-b-logo-label">+</label>
+                    <input type="file" id="current-team-b-logo-input" class="team-logo-file-input" accept="image/*" />
+                  </div>
+                  <input id="current-series-team-b-input" class="team-name-textfield" type="text" value="TBD" maxlength="25" aria-label="Current series team B" />
+                </div>
+              </div>
+              <div class="series-meta-row">
+                <div class="series-score-display">
+                  <b id="current-series-score-a-value" class="score-value">0</b>
+                  <span>—</span>
+                  <b id="current-series-score-b-value" class="score-value">0</b>
+                </div>
+                <label class="select-field">Format
+                  <select id="current-series-format-select" class="format-select">
+                    <option value="Show Match">Show Match</option><option value="Bo3">Bo3</option>
+                    <option value="Bo5">Bo5</option><option value="Bo7" selected>Bo7</option><option value="Bo9">Bo9</option>
+                  </select>
+                </label>
+                <div class="visibility-control">
+                  <span id="current-series-visibility-dot" class="visibility-dot-visible"></span>
+                  <input type="text" id="current-series-visibility-input" class="visibility-textfield visibility-visible" value="Visible" readonly />
+                  <button type="button" id="current-series-visibility-toggle" class="visibility-toggle-btn" title="Toggle current series visibility">⇄</button>
+                </div>
+              </div>
+            </div>
+            <div class="button-row series-actions">
+              <button type="button" id="shift-series-btn" class="button primary-button" title="Rotate the series lineup">Shift lineup</button>
+              <span class="helper-text">Moves the next matchup into the live slot</span>
+            </div>
+          </section>
+
+          <section class="card other-series-section">
+            <header class="card-heading">
+              <div><span class="eyebrow">UP NEXT</span><h2>Upcoming Series</h2></div>
+              <span class="subtle-count">3 slots</span>
+            </header>
+            <div id="other-series-cards-container" class="upcoming-series-list"></div>
+          </section>
+
+          <section class="card broadcast-copy-section">
+            <header class="card-heading">
+              <div><span class="eyebrow">BROADCAST GRAPHICS</span><h2>Headline &amp; Ticker</h2></div>
+            </header>
+            <label class="field-label" for="headline-text-input">Headline</label>
+            <input id="headline-text-input" class="headline-textfield" type="text" value="RL Ireland 2026" maxlength="60" />
+            <div class="ticker-fields">
+              <label for="scroll-text-input-1">01</label><input id="scroll-text-input-1" type="text" value="HI MOM!" maxlength="80" /><button id="scroll-text-clear-1" type="button" aria-label="Clear ticker item 1">×</button>
+              <label for="scroll-text-input-2">02</label><input id="scroll-text-input-2" type="text" value="Predictions in chat!" maxlength="80" /><button id="scroll-text-clear-2" type="button" aria-label="Clear ticker item 2">×</button>
+              <label for="scroll-text-input-3">03</label><input id="scroll-text-input-3" type="text" value="We love jarf!" maxlength="80" /><button id="scroll-text-clear-3" type="button" aria-label="Clear ticker item 3">×</button>
+              <label for="scroll-text-input-4">04</label><input id="scroll-text-input-4" type="text" value="DLYNCH = BOTTLER" maxlength="80" /><button id="scroll-text-clear-4" type="button" aria-label="Clear ticker item 4">×</button>
+            </div>
+          </section>
+        </section>
+      </section>
+
+      <section class="settings-view app-view" id="settings-view" role="tabpanel" aria-labelledby="settings-tab" aria-label="Broadcast settings" hidden>
+        <header class="settings-heading">
+          <div>
+            <span class="eyebrow">PREFERENCES</span>
+            <h2>Broadcast settings</h2>
+            <p>Changes are saved on this computer and applied immediately.</p>
+          </div>
+          <button type="button" class="button" id="reset-settings">Restore defaults</button>
+        </header>
+        <div class="settings-grid">
+          <section class="card settings-card">
+            <header class="settings-card-heading">
+              <h3>Transition timing</h3>
+              <p>Delay before the app switches OBS scenes or advances the series lineup.</p>
+            </header>
+            <div class="settings-fields">
+              <label class="setting-field" for="setting-replay-transition">
+                <span>Goal replay scene</span><small>After a goal is scored</small>
+                <div><input id="setting-replay-transition" data-setting="replayTransitionMs" type="number" min="0" max="60000" step="100"><span>ms</span></div>
+              </label>
+              <label class="setting-field" for="setting-scoreboard-transition">
+                <span>Scoreboard scene</span><small>After podium start</small>
+                <div><input id="setting-scoreboard-transition" data-setting="scoreboardTransitionMs" type="number" min="0" max="60000" step="100"><span>ms</span></div>
+              </label>
+              <label class="setting-field" for="setting-talking-transition">
+                <span>Talking scene</span><small>After a series-ending game</small>
+                <div><input id="setting-talking-transition" data-setting="talkingTransitionMs" type="number" min="0" max="60000" step="100"><span>ms</span></div>
+              </label>
+              <label class="setting-field" for="setting-goal-scoreboard-transition">
+                <span>Goal-end scoreboard scene</span><small>When the game ends at 0:00</small>
+                <div><input id="setting-goal-scoreboard-transition" data-setting="goalScoreboardTransitionMs" type="number" min="0" max="60000" step="100"><span>ms</span></div>
+              </label>
+              <label class="setting-field" for="setting-series-rotation">
+                <span>Advance series lineup</span><small>After a series finishes</small>
+                <div><input id="setting-series-rotation" data-setting="seriesRotationMs" type="number" min="0" max="60000" step="100"><span>ms</span></div>
+              </label>
+              <label class="setting-field" for="setting-sponsor-rotation">
+                <span>Cycle sponsor logos</span><small>Time each sponsor remains on screen</small>
+                <div><input id="setting-sponsor-rotation" data-setting="sponsorRotationMs" type="number" min="1000" max="60000" step="500"><span>ms</span></div>
+              </label>
+            </div>
+          </section>
+
+          <section class="card settings-card">
+            <header class="settings-card-heading">
+              <h3>Scoreboard colors</h3>
+              <p>Adjust team accents, game markers, and the live scoreboard background.</p>
+            </header>
+            <div class="settings-fields color-settings">
+              <label class="setting-field color-setting" for="setting-blue-accent">
+                <span>Blue team accent</span><input id="setting-blue-accent" data-setting="blueAccent" type="color">
+              </label>
+              <label class="setting-field color-setting" for="setting-orange-accent">
+                <span>Orange team accent</span><input id="setting-orange-accent" data-setting="orangeAccent" type="color">
+              </label>
+              <label class="setting-field color-setting" for="setting-blue-marker">
+                <span>Blue won-game marker</span><input id="setting-blue-marker" data-setting="blueMarker" type="color">
+              </label>
+              <label class="setting-field color-setting" for="setting-orange-marker">
+                <span>Orange won-game marker</span><input id="setting-orange-marker" data-setting="orangeMarker" type="color">
+              </label>
+              <label class="setting-field color-setting" for="setting-inactive-marker">
+                <span>Unplayed game marker</span><input id="setting-inactive-marker" data-setting="inactiveMarker" type="color">
+              </label>
+              <label class="setting-field color-setting" for="setting-blue-scoreboard">
+                <span>Blue scoreboard background</span><input id="setting-blue-scoreboard" data-setting="blueScoreboard" type="color">
+              </label>
+              <label class="setting-field color-setting" for="setting-orange-scoreboard">
+                <span>Orange scoreboard background</span><input id="setting-orange-scoreboard" data-setting="orangeScoreboard" type="color">
+              </label>
+              <label class="setting-field color-setting" for="setting-overlay-blue-base">
+                <span>On-air blue team base</span><input id="setting-overlay-blue-base" data-setting="overlayBlueBase" type="color">
+              </label>
+              <label class="setting-field color-setting" for="setting-overlay-orange-base">
+                <span>On-air orange team base</span><input id="setting-overlay-orange-base" data-setting="overlayOrangeBase" type="color">
+              </label>
+              <label class="setting-field color-setting" for="setting-overlay-inactive-marker">
+                <span>On-air unplayed game marker</span><input id="setting-overlay-inactive-marker" data-setting="overlayInactiveMarker" type="color">
+              </label>
+            </div>
+          </section>
+
+          <section class="card settings-card sponsor-manager">
+            <header class="settings-card-heading">
+              <h3>Sponsor logos</h3>
+              <p>Upload logos for the bottom-left sponsor area on the caster, BRB, match, replay, and stats overlays. Logos cycle in the order added.</p>
+            </header>
+            <div id="sponsor-logo-list" class="sponsor-logo-list" aria-live="polite"></div>
+            <div class="button-row sponsor-manager-actions">
+              <button type="button" class="button primary-button" id="add-sponsor-logo">Add sponsor logo</button>
+              <span id="sponsor-manager-status" class="helper-text" role="status">No sponsor logos added; overlays use the static fallback.</span>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <footer class="status-dock" aria-label="Connection monitoring">
+        <div class="status-heading">
+          <h2>Connections</h2>
+          <details class="activity">
+            <summary>Activity log</summary>
+            <div id="logs" class="log-list" aria-live="polite"></div>
+          </details>
+        </div>
+        <section class="status-grid">
+          <article class="status-panel"><span class="label">Rocket League API · TCP</span><strong id="rlStatus" data-status="idle">idle</strong><small>127.0.0.1:49123</small></article>
+          <article class="status-panel"><span class="label">SOS game events · WebSocket</span><strong id="wsStatus" data-status="idle">idle</strong><small>localhost:49122 · <span id="clientCount">0</span> overlay clients</small></article>
+          <article class="status-panel"><span class="label">Overlay controls · WebSocket</span><strong id="relayStatus" data-status="connecting">connecting</strong><small>127.0.0.1:49322</small></article>
+        </section>
+      </footer>
+    </main>
+    <script src="./renderer.js"></script>
+  </body>
+</html>
