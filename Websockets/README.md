@@ -181,6 +181,8 @@ Build Windows release artifacts:
 npm run dist
 ```
 
+The OBS scene archive is not stored in Git. Obtain `scenes.zip` separately and place it at `Assets/scenes.zip` in the repository root before building; the release package includes this file.
+
 Release output is written to:
 
 ```text
