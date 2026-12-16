@@ -105,6 +105,23 @@ const statfeed: RlMessage = {
 };
 
 function run(): void {
+  const fourVFour: RlMessage = {
+    Event: "UpdateState",
+    Data: {
+      ...(updateState.Data as any),
+      Players: Array.from({ length: 8 }, (_, i) => ({
+        ...(updateState.Data as any).Players[0],
+        Name: `P${i + 1}`,
+        Shortcut: i + 1,
+        TeamNum: i < 4 ? 0 : 1
+      }))
+    }
+  } as RlMessage;
+  const players = (mapRlEventToSosMessages(fourVFour)[0].data as any).players;
+  assert.strictEqual(Object.keys(players).length, 8);
+  assert.strictEqual(Object.values<any>(players).filter((p) => p.team === 0).length, 4);
+  assert.strictEqual(Object.values<any>(players).filter((p) => p.team === 1).length, 4);
+
   const [mappedUpdate] = mapRlEventToSosMessages(updateState);
   assert.strictEqual(mappedUpdate.event, "game:update_state");
   assert.strictEqual((mappedUpdate.data as any).event, "gamestate");

@@ -69,14 +69,18 @@ $(() => {
         let orangePlayer1 = document.getElementById("orangePlayer1");
         let orangePlayer2 = document.getElementById("orangePlayer2");
         let orangePlayer3 = document.getElementById("orangePlayer3");
+        let bluePlayer4 = document.getElementById("bluePlayer4");
+        let orangePlayer4 = document.getElementById("orangePlayer4");
 
         if (d['game']['hasWinner'] == false && timeLeft == 280) {
             orangePlayer1.style.visibility = 'hidden';
             orangePlayer2.style.visibility = 'hidden';
             orangePlayer3.style.visibility = 'hidden';
+            orangePlayer4.style.visibility = 'hidden';
             bluePlayer1.style.visibility = 'hidden';
             bluePlayer2.style.visibility = 'hidden';
             bluePlayer3.style.visibility = 'hidden';
+            bluePlayer4.style.visibility = 'hidden';
         }
 
 
