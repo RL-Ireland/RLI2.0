@@ -77,6 +77,8 @@ $(() => {
         let orangePlayerBoost1 = document.getElementById("orangePlayerBoost1");
         let orangePlayerBoost2 = document.getElementById("orangePlayerBoost2");
         let orangePlayerBoost3 = document.getElementById("orangePlayerBoost3");
+        let bluePlayerBoost4 = document.getElementById("bluePlayerBoost4");
+        let orangePlayerBoost4 = document.getElementById("orangePlayerBoost4");
 
         let bluePlayer1 = document.getElementById("bluePlayerName1");
         let bluePlayer2 = document.getElementById("bluePlayerName2");
@@ -84,6 +86,8 @@ $(() => {
         let orangePlayer1 = document.getElementById("orangePlayerName1");
         let orangePlayer2 = document.getElementById("orangePlayerName2");
         let orangePlayer3 = document.getElementById("orangePlayerName3");
+        let bluePlayer4 = document.getElementById("bluePlayerName4");
+        let orangePlayer4 = document.getElementById("orangePlayerName4");
         let activeBlue = "linear-gradient(to right, #001024, #004478)";
         let inactiveBlue = "linear-gradient(to right, #003576, #007ad8)";
         let activeOrange = "linear-gradient(to left, #683400, #b45500)";
@@ -119,19 +123,10 @@ $(() => {
                     orangePlayer1.style.background = inactiveOrange;
                     orangePlayer2.style.background = inactiveOrange;
                     orangePlayer3.style.background = inactiveOrange;
-                    if ((blueMembers - 3) == 0) {
-                        bluePlayer3.style.background = activeBlue;
-                        bluePlayer2.style.background = inactiveBlue;
-                        bluePlayer1.style.background = inactiveBlue;
-                    } else if ((blueMembers - 3) == -1) {
-                        bluePlayer2.style.background = activeBlue;
-                        bluePlayer3.style.background = inactiveBlue;
-                        bluePlayer1.style.background = inactiveBlue;
-                    } else if ((blueMembers - 3) == -2) {
-                        bluePlayer1.style.background = activeBlue;
-                        bluePlayer3.style.background = inactiveBlue;
-                        bluePlayer2.style.background = inactiveBlue;
-                    }
+                    orangePlayer4.style.background = inactiveOrange;
+                    [bluePlayer1, bluePlayer2, bluePlayer3, bluePlayer4].forEach((el, i) => {
+                        el.style.background = (i + 1 == blueMembers) ? activeBlue : inactiveBlue;
+                    });
                     playerSpectatingName.innerHTML = d['players'][id].name;
                     playerSpectatingGoals.innerHTML = d['players'][id].goals;
                     playerSpectatingAssists.innerHTML = d['players'][id].assists;
@@ -154,6 +149,8 @@ $(() => {
                     bluePlayerBoost2.style.background = gradientAmount;
                 } else if (blueMembers == 3) {
                     bluePlayerBoost3.style.background = gradientAmount;
+                } else if (blueMembers == 4) {
+                    bluePlayerBoost4.style.background = gradientAmount;
                 }
 
             } else if (d['players'][id].team == 1) {
@@ -171,19 +168,10 @@ $(() => {
                     bluePlayer1.style.background = inactiveBlue;
                     bluePlayer2.style.background = inactiveBlue;
                     bluePlayer3.style.background = inactiveBlue;
-                    if ((orangeMembers - 3) == 0) {
-                        orangePlayer3.style.background = activeOrange;
-                        orangePlayer2.style.background = inactiveOrange;
-                        orangePlayer1.style.background = inactiveOrange;
-                    } else if ((orangeMembers - 3) == -1) {
-                        orangePlayer2.style.background = activeOrange;
-                        orangePlayer3.style.background = inactiveOrange;
-                        orangePlayer1.style.background = inactiveOrange;
-                    } else if ((orangeMembers - 3) == -2) {
-                        orangePlayer1.style.background = activeOrange;
-                        orangePlayer2.style.background = inactiveOrange;
-                        orangePlayer3.style.background = inactiveOrange;
-                    }
+                    bluePlayer4.style.background = inactiveBlue;
+                    [orangePlayer1, orangePlayer2, orangePlayer3, orangePlayer4].forEach((el, i) => {
+                        el.style.background = (i + 1 == orangeMembers) ? activeOrange : inactiveOrange;
+                    });
                     playerSpectatingName.innerHTML = d['players'][id].name;
                     playerSpectatingGoals.innerHTML = d['players'][id].goals;
                     playerSpectatingAssists.innerHTML = d['players'][id].assists;
@@ -206,25 +194,16 @@ $(() => {
                     orangePlayerBoost2.style.background = gradientAmount;
                 } else if (orangeMembers == 3) {
                     orangePlayerBoost3.style.background = gradientAmount;
+                } else if (orangeMembers == 4) {
+                    orangePlayerBoost4.style.background = gradientAmount;
                 }
             }
 
-            if (d['game']['isReplay'] == true) {
-                orangePlayer1.style.visibility = 'hidden';
-                orangePlayer2.style.visibility = 'hidden';
-                orangePlayer3.style.visibility = 'hidden';
-                bluePlayer1.style.visibility = 'hidden';
-                bluePlayer2.style.visibility = 'hidden';
-                bluePlayer3.style.visibility = 'hidden';
-                specInfo.style.visibility = 'hidden';
-            }
-            if (d['game']['hasWinner'] == true) {
-                orangePlayer1.style.visibility = 'hidden';
-                orangePlayer2.style.visibility = 'hidden';
-                orangePlayer3.style.visibility = 'hidden';
-                bluePlayer1.style.visibility = 'hidden';
-                bluePlayer2.style.visibility = 'hidden';
-                bluePlayer3.style.visibility = 'hidden';
+            if (d['game']['isReplay'] == true || d['game']['hasWinner'] == true) {
+                [orangePlayer1, orangePlayer2, orangePlayer3, orangePlayer4,
+                 bluePlayer1, bluePlayer2, bluePlayer3, bluePlayer4].forEach((el) => {
+                    el.style.visibility = 'hidden';
+                });
                 specInfo.style.visibility = 'hidden';
             }
         });
@@ -246,6 +225,10 @@ $(() => {
                     if (d['players'][id].isDead == true) {
                         bluePlayer3.style.background = demoedBlue;
                     }
+                } else if (blueMembers == 4) {
+                    if (d['players'][id].isDead == true) {
+                        bluePlayer4.style.background = demoedBlue;
+                    }
                 }
             } else if (d['players'][id].team == 1) {
                 orangeMembers += 1;
@@ -260,6 +243,10 @@ $(() => {
                 } else if (orangeMembers == 3) {
                     if (d['players'][id].isDead == true) {
                         orangePlayer3.style.background = demoedOrange;
+                    }
+                } else if (orangeMembers == 4) {
+                    if (d['players'][id].isDead == true) {
+                        orangePlayer4.style.background = demoedOrange;
                     }
                 }
             }

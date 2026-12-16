@@ -1,6 +1,6 @@
 {
   "name": "rli-overlay-controller",
-  "version": "3.1.6",
+  "version": "3.2.0",
   "description": "Rocket League Stats API Controller",
   "main": "dist/src/main/electronMain.js",
   "scripts": {

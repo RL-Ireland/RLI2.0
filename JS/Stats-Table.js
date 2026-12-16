@@ -69,19 +69,26 @@ $(() => {
         let orangePlayer1 = document.getElementById("orangePlayer1");
         let orangePlayer2 = document.getElementById("orangePlayer2");
         let orangePlayer3 = document.getElementById("orangePlayer3");
+        let bluePlayer4 = document.getElementById("bluePlayer4");
+        let orangePlayer4 = document.getElementById("orangePlayer4");
 
         if (d['game']['hasWinner'] == false && timeLeft == 280) {
             orangePlayer1.style.visibility = 'hidden';
             orangePlayer2.style.visibility = 'hidden';
             orangePlayer3.style.visibility = 'hidden';
+            orangePlayer4.style.visibility = 'hidden';
             bluePlayer1.style.visibility = 'hidden';
             bluePlayer2.style.visibility = 'hidden';
             bluePlayer3.style.visibility = 'hidden';
+            bluePlayer4.style.visibility = 'hidden';
         }
 
 
         var blueMembers = 0;
         var orangeMembers = 0;
+        const teamSizes = [0, 0];
+        Object.values(d['players']).forEach((p) => { if (p.team == 0 || p.team == 1) teamSizes[p.team]++; });
+        document.querySelector(".stats-container02").classList.toggle("stats-4v4", Math.max(...teamSizes) >= 4);
         if (d['game']['hasWinner'] == false && timeLeft < 200) {
             Object.keys(d['players']).forEach((id) => {
                 if (d['players'][id].team == 0) {
