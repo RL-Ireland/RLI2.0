@@ -86,6 +86,9 @@ $(() => {
 
         var blueMembers = 0;
         var orangeMembers = 0;
+        const teamSizes = [0, 0];
+        Object.values(d['players']).forEach((p) => { if (p.team == 0 || p.team == 1) teamSizes[p.team]++; });
+        document.querySelector(".stats-container02").classList.toggle("stats-4v4", Math.max(...teamSizes) >= 4);
         if (d['game']['hasWinner'] == false && timeLeft < 200) {
             Object.keys(d['players']).forEach((id) => {
                 if (d['players'][id].team == 0) {

@@ -1667,24 +1667,30 @@ html body .rlis-overlay-orange-g5 {
   font-family: Quantico;
   font-weight: 700;
 }
-/* 4v4 support: 11 columns (spacer + 4 blue + labels + 4 orange + spacer) fit in 1920px */
-.stats-container03,
-.stats-container04,
-.stats-blue-player-area-1,
-.stats-blue-player-area-2,
-.stats-blue-player-area-3,
-.stats-blue-player-area-4,
-.stats-orange-player-area-1,
-.stats-orange-player-area-2,
-.stats-orange-player-area-3,
-.stats-orange-player-area-4 {
+/* 4v4 support: the .stats-4v4 class (set by JS when a team has 4 players) shrinks columns so 11 fit in 1920px */
+.stats-4v4 .stats-container03,
+.stats-4v4 .stats-container04,
+.stats-4v4 .stats-container13,
+.stats-4v4 .stats-blue-player-area-1,
+.stats-4v4 .stats-blue-player-area-2,
+.stats-4v4 .stats-blue-player-area-3,
+.stats-4v4 .stats-blue-player-area-4,
+.stats-4v4 .stats-orange-player-area-1,
+.stats-4v4 .stats-orange-player-area-2,
+.stats-4v4 .stats-orange-player-area-3,
+.stats-4v4 .stats-orange-player-area-4 {
   width: 174.5px;
+}
+.stats-4v4 .stats-blue-player-area-4,
+.stats-4v4 .stats-orange-player-area-4 {
+  display: flex;
 }
 .stats-blue-player-area-4,
 .stats-orange-player-area-4 {
   flex: 0 0 auto;
+  width: 213.3px;
   height: 100%;
-  display: flex;
+  display: none;
   align-items: center;
   border-style: hidden;
   border-width: 0px;
@@ -1761,7 +1767,7 @@ html body .stats-orange-score-area-4 {
 }
 .stats-container13 {
   flex: 0 0 auto;
-  width: 174.5px;
+  width: 213.3px;
   height: 100%;
   display: flex;
   align-items: flex-start;
